@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Gugi&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap');
+@import "tailwindcss";
+
+:root {
+  --module-accent: #9d4edd;
+}
+
+@theme {
+  --font-gugi: "Gugi", sans-serif;
+  --animate-sidebar-orbit-cw: sidebar-orbit-cw 12s linear infinite;
+  --animate-sidebar-orbit-ccw: sidebar-orbit-ccw 16s linear infinite;
+  --animate-sidebar-orbit-slow: sidebar-orbit-cw 32s linear infinite;
+
+  /* Custom Purple Palette based on #7B2CBF */
+  --color-purple-50: #f7f0fc;
+  --color-purple-100: #eedcf9;
+  --color-purple-200: #e0bbf5;
+  --color-purple-300: #9d4edd;
+  --color-purple-400: #8a36d2;
+  --color-purple-500: #7b2cbf;
+  --color-purple-600: #6a1b9a;
+  --color-purple-700: #5a189a;
+  --color-purple-800: #3c096c;
+  --color-purple-900: #240046;
+  --color-purple-950: #10002b;
+  
+  @keyframes sidebar-orbit-cw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes sidebar-orbit-ccw {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+  @keyframes cyber-beam-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+}
+
+.animate-cyber-beam {
+  animation: cyber-beam-spin 3.5s linear infinite;
+}
+
+/* Conic gradients for the Cyberpunk rotating light beam effect (thick glowing tip tapering off) */
+.bg-cyber-beam-emerald {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(16, 185, 129, 0.15) 270deg,
+    rgba(16, 185, 129, 0.6) 315deg,
+    #10b981 345deg,
+    #a7f3d0 360deg
+  );
+}
+
+.bg-cyber-beam-amber {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(245, 158, 11, 0.15) 270deg,
+    rgba(245, 158, 11, 0.6) 315deg,
+    #f59e0b 345deg,
+    #fef08a 360deg
+  );
+}
+
+.bg-cyber-beam-rose {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(239, 68, 68, 0.15) 270deg,
+    rgba(239, 68, 68, 0.6) 315deg,
+    #ef4444 345deg,
+    #fecdd3 360deg
+  );
+}
+
+.animate-orbit-rotate {
+  transform-origin: 50px 50px;
+  animation: var(--animate-sidebar-orbit-cw);
+}
+
+.animate-orbit-rotate-reverse {
+  transform-origin: 50px 50px;
+  animation: var(--animate-sidebar-orbit-ccw);
+}
+
+.animate-orbit-rotate-slow {
+  transform-origin: 50px 50px;
+  animation: var(--animate-sidebar-orbit-slow);
+}
+
+/* Custom fine purple scrollbar styling - Global and Specific elements */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(9, 9, 11, 0.3); /* dark transparent black */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7B2CBF;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9D4EDD;
+}
+
+/* Firefox support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7B2CBF rgba(9, 9, 11, 0.3);
+  text-rendering: optimizeSpeed !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* TABLET HARDWARE ACCELERATION & TOUCH OPTIMIZATIONS (For 2GB Low-RAM Tablets) */
+/* 1. Eliminate 300ms Touch Delay on Mobile Browsers & Old Tablets */
+button, 
+input, 
+select, 
+textarea, 
+label, 
+a, 
+span, 
+p, 
+div,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2. Hardware Acceleration for Heavy Effects (Gradients, Shadows, Blurs) */
+.backdrop-blur-md, 
+.backdrop-blur-sm, 
+.shadow-2xl, 
+.shadow-xl, 
+.shadow-lg, 
+.shadow-md {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* 3. Smooth Native Touch Inertial Scrolling */
+.overflow-y-auto, 
+.overflow-x-auto, 
+.overflow-auto, 
+body, 
+html {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 4. Speed up keyboard layout popups and reduce paint/reflow on focus */
+input:focus, 
+textarea:focus, 
+select:focus {
+  outline: none;
+  transform: translate3d(0, 0, 0);
+}

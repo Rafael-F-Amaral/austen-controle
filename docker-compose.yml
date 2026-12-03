@@ -1,0 +1,16 @@
+name: austen_supervisao
+
+services:
+  austen_supervisao:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: austen_supervisao_app
+    restart: unless-stopped
+    ports:
+      - "3005:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000

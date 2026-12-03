@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { AlertCircle, Eye, EyeOff, KeyRound, Lock, RefreshCw } from 'lucide-react';
+import { validarSenhaLogsRestrito } from '../../lib/auth';
+
+interface LogsAuthGateProps {
+  onAuthorized: (email: string) => void;
+}
+
+export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password.trim()) {
+      setAuthError('Digite a senha de acesso.');
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError(null);
+
+    try {
+      const res = await validarSenhaLogsRestrito(password);
+      if (res.valid && res.email) {
+        setPassword('');
+        onAuthorized(res.email);
+      } else {
+        setAuthError(res.error || 'Senha inválida ou não autorizada.');
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro ao validar senha.';
+      setAuthError(msg);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#07080c] text-zinc-100 flex items-center justify-center p-4 font-sans select-none">
+      <div className="w-full max-w-md bg-zinc-950/90 border border-zinc-800/90 rounded-2xl p-8 shadow-2xl backdrop-blur-xl">
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 shadow-inner">
+            <Lock className="w-7 h-7 text-amber-400" />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-white">
+            Acesso Restrito — Logs de Auditoria
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1.5">
+            Insira sua credencial de segurança para visualizar a tabela{' '}
+            <code className="text-amber-300 font-mono">log_edit</code>
+          </p>
+        </div>
+
+        <form onSubmit={handlePasswordLogin} className="space-y-4">
+          <div>
+            <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2">
+              Senha de Autorização
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (authError) setAuthError(null);
+                }}
+                placeholder="Digite apenas a sua senha..."
+                autoFocus
+                autoComplete="current-password"
+                className="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pr-11 text-sm text-white placeholder-zinc-500 outline-none transition-all font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            <p className="mt-1.5 text-[11px] font-mono text-zinc-500">
+              Demo: <span className="text-amber-300/90">123456</span>
+            </p>
+          </div>
+
+          {authError && (
+            <div className="flex items-start gap-2.5 bg-rose-950/50 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-200">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={authLoading}
+            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold text-sm py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 cursor-pointer"
+          >
+            {authLoading ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                Verificando credencial...
+              </>
+            ) : (
+              <>
+                <KeyRound className="w-4 h-4" />
+                Desbloquear Logs
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
