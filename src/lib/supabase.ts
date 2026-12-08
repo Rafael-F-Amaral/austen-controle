@@ -1,4 +1,15 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getMockDb, persistMockDb, type MockRow } from './mockDatabase';
+
+export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== 'false';
+
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+const realSupabaseClient: SupabaseClient | null =
+  !IS_DEMO_MODE && SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 export interface MockQueryError {
   message: string;
@@ -364,9 +375,7 @@ class MockRealtimeChannel {
   }
 }
 
-const LOGS_DEMO_PASSWORDS = new Set(['123456', '12345678', 'admin123', 'austen2026']);
-
-export const supabase = {
+const mockSupabase = {
   from(table: string): MockQueryBuilder {
     return new MockQueryBuilder(table);
   },
@@ -379,46 +388,34 @@ export const supabase = {
     };
   },
 
-  async rpc(fnName: string, args?: Record<string, unknown>): Promise<MockQueryResponse<Record<string, unknown>>> {
-    if (fnName === 'verificar_senha_logs') {
-      const senha = String(args?.p_senha || '').trim();
-      if (LOGS_DEMO_PASSWORDS.has(senha)) {
-        return {
-          data: { autorizado: true, email: 'admin@austen.local' },
-          error: null,
-        };
-      }
-      return {
-        data: {
-          autorizado: false,
-          erro: 'Senha inválida. Para demonstração use: 123456 ou austen2026.',
-        },
-        error: null,
-      };
-    }
-    return { data: null, error: null };
+  async rpc(_fnName: string, _args?: Record<string, unknown>): Promise<MockQueryResponse<Record<string, unknown>>> {
+    // Fail-closed: RPC password checks must be executed by Supabase or backend API
+    return {
+      data: {
+        autorizado: false,
+        erro: 'Serviço de validação remoto não configurado.',
+      },
+      error: null,
+    };
   },
 
   auth: {
-    async signInWithPassword({ email, password }: { email: string; password: string }) {
-      const cleanEmail = (email || '').trim().toLowerCase();
-      if (!cleanEmail || !password) {
-        return { data: { user: null, session: null }, error: { message: 'Credenciais inválidas.' } };
-      }
-      const user = {
-        id: `demo-uid-${cleanEmail.replace(/[^a-z0-9]/g, '')}`,
-        email: cleanEmail,
-        user_metadata: {
-          full_name: cleanEmail.split('@')[0].toUpperCase(),
-        },
-        created_at: new Date().toISOString(),
+    async signInWithPassword(_credentials: { email: string; password: string }): Promise<{
+      data: {
+        user: {
+          id: string;
+          email?: string;
+          created_at?: string;
+          app_metadata?: Record<string, unknown>;
+          user_metadata?: Record<string, unknown>;
+        } | null;
+        session: { access_token: string } | null;
       };
+      error: { message: string } | null;
+    }> {
       return {
-        data: {
-          user,
-          session: { access_token: `demo-jwt-${Date.now()}`, user },
-        },
-        error: null,
+        data: { user: null, session: null },
+        error: { message: 'Autenticação indisponível: configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.' },
       };
     },
 
@@ -440,3 +437,6 @@ export const supabase = {
     return 'ok';
   },
 };
+
+export const supabase: typeof mockSupabase =
+  (realSupabaseClient as unknown as typeof mockSupabase) ?? mockSupabase;
