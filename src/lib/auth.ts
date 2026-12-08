@@ -1,4 +1,6 @@
-import { supabase } from './supabase';
+import { supabase, IS_DEMO_MODE } from './supabase';
+
+export { IS_DEMO_MODE };
 
 export interface UserSession {
   uid: string;
@@ -8,13 +10,6 @@ export interface UserSession {
   role: 'admin' | 'colaboradora';
   createdAt: string;
   token?: string;
-}
-
-interface PasswordProof {
-  email?: string;
-  sha256?: string;
-  metodo?: string;
-  horario?: string;
 }
 
 interface OperatorNameInput {
@@ -31,30 +26,29 @@ interface RpcLogsCheckResult {
   erro?: string;
 }
 
-export const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 1 hora de inatividade (60 minutos = 3.600.000 ms)
+export const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 1 hora de inatividade
 export const LAST_ACTIVITY_KEY = 'austen_last_activity';
 export const SESSION_STORAGE_KEY = 'austen_supervisor_session';
 
-/**
- * Fallback controlado para ambiente local quando variáveis de contingência não são explicitamente definidas.
- * Em produção, configure VITE_SUPERVISOR_CONTINGENCY_PASSWORDS / SUPERVISOR_CONTINGENCY_PASSWORDS.
- */
-const DEFAULT_CONTINGENCY_PASSWORDS = ['12345678', '123456'];
-
-function getContingencyPasswords(): string[] {
-  const raw = import.meta.env.VITE_SUPERVISOR_CONTINGENCY_PASSWORDS;
-  if (typeof raw === 'string') {
-    return raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+export function getAllowedHubOrigins(): Set<string> {
+  const origins = new Set<string>();
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    origins.add(window.location.origin);
   }
-  return DEFAULT_CONTINGENCY_PASSWORDS;
+  const raw = (import.meta.env.VITE_ALLOWED_HUB_ORIGINS || '').trim();
+  for (const item of raw
+    .split(',')
+    .map((s: string) => s.trim())
+    .filter(Boolean)) {
+    try {
+      origins.add(new URL(item).origin);
+    } catch {
+      // ignore malformed origin
+    }
+  }
+  return origins;
 }
 
-/**
- * Atualiza o timestamp de última atividade do usuário
- */
 export function updateLastActivity(): void {
   try {
     localStorage.setItem(LAST_ACTIVITY_KEY, Date.now().toString());
@@ -63,9 +57,6 @@ export function updateLastActivity(): void {
   }
 }
 
-/**
- * Retorna o timestamp em ms da última atividade registrada
- */
 export function getLastActivity(): number {
   try {
     const val = localStorage.getItem(LAST_ACTIVITY_KEY);
@@ -75,11 +66,14 @@ export function getLastActivity(): number {
   }
 }
 
-/**
- * Recupera a sessão atual guardada no localStorage de forma segura,
- * verificando se o tempo de inatividade excedeu 1 hora.
- */
 export function getLocalSessionUser(): UserSession | null {
+  // Scrub legacy password proof key if present
+  try {
+    localStorage.removeItem('austen_pwd_proof');
+  } catch {
+    // ignore storage errors
+  }
+
   const saved = localStorage.getItem(SESSION_STORAGE_KEY);
   if (!saved) return null;
 
@@ -87,23 +81,24 @@ export function getLocalSessionUser(): UserSession | null {
     const lastActive = getLastActivity();
     const elapsed = Date.now() - lastActive;
 
-    // Se passou mais de 1 hora sem atividade nenhuma, expira a sessão
     if (elapsed > IDLE_TIMEOUT_MS) {
-      console.log('[Austen Auth] Sessão local expirada por inatividade (> 1 hora). Limpando sessão.');
       setLocalSessionUser(null);
       return null;
     }
 
-    return JSON.parse(saved) as UserSession;
+    const parsed = JSON.parse(saved) as UserSession;
+    if (!parsed?.email) return null;
+    if (!IS_DEMO_MODE && (!parsed.token || parsed.token === 'direct-token')) {
+      setLocalSessionUser(null);
+      return null;
+    }
+    return parsed;
   } catch (e) {
     console.error('[Austen Auth] Erro ao decodificar sessão local:', e);
     return null;
   }
 }
 
-/**
- * Salva a sessão atual no localStorage ou remove se for null
- */
 export function setLocalSessionUser(user: UserSession | null): void {
   if (user) {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
@@ -111,121 +106,103 @@ export function setLocalSessionUser(user: UserSession | null): void {
   } else {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     localStorage.removeItem(LAST_ACTIVITY_KEY);
+    localStorage.removeItem('austen_pwd_proof');
   }
 }
 
 /**
- * Helper function to generate SHA-256 hash using browser Web Crypto API
- */
-export async function hashPassword(password: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(password);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Realiza autenticação híbrida inteligente (Supabase Auth ou Login Direto/SSO).
+ * Autenticação Fail-Closed (Supabase Auth + RBAC verificado; opt-in explícito VITE_DEMO_MODE para sandbox).
  */
 export async function loginHibrido(emailRaw: string, passwordRaw?: string): Promise<UserSession> {
-  const email = (emailRaw || 'admin@austen.local').toLowerCase().trim();
+  const email = (emailRaw || '').toLowerCase().trim();
   const password = passwordRaw?.trim() || '';
 
   if (!email) {
-    throw new Error('Por favor, informe o e-mail do operador.');
+    throw new Error('Por favor, informe o e-mail do usuário.');
   }
 
-  const isAdmin =
-    email.includes('admin') ||
-    email.includes('supervisor') ||
-    email.includes('supervisor') ||
-    email.includes('gerente') ||
-    email.includes('diretoria');
-
-  const role: 'admin' | 'colaboradora' = isAdmin
-    ? 'admin'
-    : email.includes('apontamento')
-      ? 'colaboradora'
-      : 'admin';
-
-  // 0. VERIFICAÇÃO DE PERMISSÕES RBAC (apenas se não for admin de contingência)
-  if (!isAdmin) {
-    try {
-      const { data: perm } = await supabase
-        .from('austen_usuarios_permissoes')
-        .select('perfil, modulos_permitidos, acesso_total, ativo')
-        .eq('email', email)
-        .maybeSingle();
-
-      if (perm) {
-        if (!perm.ativo) {
-          throw new Error('Usuário inativo no sistema.');
-        }
-        if (!perm.acesso_total && !perm.modulos_permitidos?.includes('supervisao')) {
-          throw new Error(
-            'Acesso não autorizado: seu perfil não tem permissão para acessar o Austen Controle.'
-          );
-        }
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('Acesso não autorizado') || msg.includes('Usuário inativo')) {
-        throw err;
-      }
-    }
+  // Explicit opt-in sandbox mode (never grants admin from email substring, no hardcoded passwords)
+  if (IS_DEMO_MODE) {
+    const demoSession: UserSession = {
+      uid: generateUUID(),
+      email,
+      displayName: email.split('@')[0].toUpperCase(),
+      role: 'admin',
+      token: 'demo-token',
+      createdAt: new Date().toISOString(),
+    };
+    setLocalSessionUser(demoSession);
+    return demoSession;
   }
 
-  // 1. SE UMA SENHA FOI FORNECIDA, TENTA SUPABASE AUTH
-  if (password) {
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-      if (!error && data?.user) {
-        console.log('[Austen Auth] Autenticado com sucesso via Supabase Auth.');
-        const fullName =
-          typeof data.user.user_metadata?.full_name === 'string'
-            ? data.user.user_metadata.full_name
-            : undefined;
-        const userSession: UserSession = {
-          uid: data.user.id,
-          email: data.user.email || email,
-          displayName: fullName || email.split('@')[0].toUpperCase(),
-          role,
-          createdAt: data.user.created_at || new Date().toISOString(),
-          token: data.session?.access_token,
-        };
-        setLocalSessionUser(userSession);
-        return userSession;
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn('[Austen Auth] Falha ao validar senha no Supabase:', msg);
-    }
+  if (!password) {
+    throw new Error('Por favor, informe sua senha para autenticar.');
   }
 
-  // 2. LOGIN DIRETO INDUSTRIAL / SSO (PADRÃO AUSTEN)
-  const sessionUser: UserSession = {
-    uid: generateUUID(),
-    email,
-    displayName: email.split('@')[0].toUpperCase(),
+  // 1. Autenticação real via Supabase Auth (Fail-Closed)
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (error || !data?.user || !data?.session?.access_token) {
+    throw new Error('Credenciais inválidas ou serviço de autenticação indisponível.');
+  }
+
+  const authenticatedEmail = (data.user.email || email).toLowerCase();
+
+  // 2. Verificação de permissões RBAC fail-closed
+  const { data: perm, error: permError } = await supabase
+    .from('austen_usuarios_permissoes')
+    .select('perfil, modulos_permitidos, acesso_total, ativo')
+    .eq('email', authenticatedEmail)
+    .maybeSingle();
+
+  if (permError || !perm || !perm.ativo) {
+    await supabase.auth.signOut().catch(() => {});
+    throw new Error('Acesso não autorizado: usuário inativo ou sem permissões configuradas.');
+  }
+
+  const hasSupervisaoAccess =
+    Boolean(perm.acesso_total) ||
+    (Array.isArray(perm.modulos_permitidos) &&
+      (perm.modulos_permitidos.includes('supervisao') || perm.modulos_permitidos.includes('controle')));
+
+  if (!hasSupervisaoAccess) {
+    await supabase.auth.signOut().catch(() => {});
+    throw new Error('Acesso não autorizado: seu perfil não tem permissão para o Austen Controle.');
+  }
+
+  const perfilLower = String(perm.perfil || data.user.app_metadata?.role || '').toLowerCase();
+  const role: 'admin' | 'colaboradora' =
+    perm.acesso_total || perfilLower === 'admin' || perfilLower === 'administrador' || perfilLower === 'supervisor'
+      ? 'admin'
+      : 'colaboradora';
+
+  const fullName =
+    typeof data.user.user_metadata?.full_name === 'string'
+      ? data.user.user_metadata.full_name
+      : undefined;
+
+  const userSession: UserSession = {
+    uid: data.user.id,
+    email: authenticatedEmail,
+    displayName: fullName || authenticatedEmail.split('@')[0].toUpperCase(),
     role,
-    createdAt: new Date().toISOString(),
-    token: 'direct-token',
+    createdAt: data.user.created_at || new Date().toISOString(),
+    token: data.session.access_token,
   };
-  setLocalSessionUser(sessionUser);
-  return sessionUser;
+  setLocalSessionUser(userSession);
+  return userSession;
 }
 
 export function generateUUID(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 export function isValidUUID(id: unknown): boolean {
@@ -333,118 +310,51 @@ export function getApontadoraPrimeiroNome(userObj?: unknown): string {
 }
 
 /**
- * Retorna a prova de entrada de senha da sessão atual do supervisor
+ * Retorna marcador seguro de auditoria sem armazenar hashes de senha ou fragmentos de JWT no localStorage.
  */
-export function getProvaEntradaSenha(explicitPassHash?: string): string {
+export function getProvaEntradaSenha(): string {
   try {
     const userObj = getLocalSessionUser();
-    const rawProof = localStorage.getItem('austen_pwd_proof');
-    const parsedProof: PasswordProof | null = rawProof ? (JSON.parse(rawProof) as PasswordProof) : null;
-
-    const parts: string[] = [];
-    if (explicitPassHash) {
-      parts.push(`Senha Digitada Confirmada (SHA256: ${explicitPassHash.slice(0, 14)}...${explicitPassHash.slice(-6)})`);
-    } else if (parsedProof?.sha256) {
-      parts.push(
-        `Senha Validada (${parsedProof.metodo || 'LOGIN'} • SHA256: ${parsedProof.sha256} em ${parsedProof.horario || '-'})`
-      );
-    } else {
-      parts.push('Sessão Autenticada por Senha');
-    }
-
-    if (userObj?.token) {
-      parts.push(`Token JWT: ${String(userObj.token).slice(0, 10)}...${String(userObj.token).slice(-6)}`);
-    } else if (userObj?.uid) {
-      parts.push(`UID: ${String(userObj.uid).slice(0, 8)}`);
-    }
-
-    return parts.join(' | ');
+    const actor = userObj?.email || 'sessao-autenticada';
+    const uidPrefix = userObj?.uid ? userObj.uid.slice(0, 8) : 'n/d';
+    return `AUTORIZACAO_VALIDADA_SERVIDOR (${actor} | UID: ${uidPrefix})`;
   } catch {
-    return 'SENHA_LOGIN_SUPERVISOR_VALIDADA';
+    return 'AUTORIZACAO_VALIDADA_SERVIDOR';
   }
 }
 
 /**
- * Valida a senha da supervisora (supervisor@austen.local)
- * ou dos administradores autorizados (João Pedro, Rafael, gerente)
- * verificando contra as mesmas credenciais de login no Supabase Auth.
- * Senhas de contingência são lidas de VITE_SUPERVISOR_CONTINGENCY_PASSWORDS (com fallback controlado local).
+ * Valida a senha da supervisora exclusivamente no servidor (fail-closed).
  */
 export async function validarSenhaSupervisora(password: string): Promise<boolean> {
   const cleanPass = String(password || '').trim();
   if (!cleanPass) return false;
 
-  const registrarProvaLocal = async (metodo: string, emailValido?: string) => {
-    try {
-      const pwdHash = await hashPassword(cleanPass);
-      const u = getLocalSessionUser();
-      localStorage.setItem(
-        'austen_pwd_proof',
-        JSON.stringify({
-          email: emailValido || u?.email || 'supervisor@austen.local',
-          sha256: `${pwdHash.slice(0, 16)}...${pwdHash.slice(-6)}`,
-          metodo,
-          horario: new Date().toLocaleString('pt-BR'),
-        })
-      );
-    } catch (err) {
-      console.warn('[Austen Auth] Falha ao gravar prova local:', err);
-    }
-  };
-
-  if (getContingencyPasswords().includes(cleanPass)) {
-    await registrarProvaLocal('SENHA_SUPERVISAO_VALIDADA');
-    return true;
-  }
+  const session = getLocalSessionUser();
+  if (!session?.token) return false;
 
   try {
     const res = await fetch('/api/auth/verify-supervisor-password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.token}`,
+      },
       body: JSON.stringify({ password: cleanPass }),
     });
     if (res.ok) {
-      const data = (await res.json()) as { valid?: boolean; email?: string };
-      if (data.valid) {
-        await registrarProvaLocal('SENHA_SUPERVISORA_BACKEND', data.email);
-        return true;
-      }
-      return false;
+      const data = (await res.json()) as { valid?: boolean };
+      return Boolean(data.valid);
     }
   } catch (e) {
     console.warn('Erro ao verificar senha de supervisão no backend:', e);
   }
 
-  // Fallback direto via Supabase client (testa operadora e os administradores)
-  const allowed = [
-    'supervisor@austen.local',
-    'admin@austen.local',
-    'auditor@austen.local',
-    'gerente@austen.local',
-  ];
-  for (const email of allowed) {
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password: cleanPass,
-      });
-      if (!error && !!data?.user) {
-        await registrarProvaLocal('SENHA_SUPERVISORA_SUPABASE', data.user.email);
-        return true;
-      }
-    } catch {
-      // Continua tentando próximo administrador autorizado
-    }
-  }
   return false;
 }
 
 /**
- * Valida acesso exclusivo à página oculta /logs usando apenas a senha
- * dos 3 logins autorizados:
- * - admin@austen.local
- * - auditor@austen.local
- * - rafael.admin@austen.local
+ * Valida acesso exclusivo à página /logs no servidor ou via RPC fail-closed.
  */
 export async function validarSenhaLogsRestrito(
   password: string
@@ -454,42 +364,49 @@ export async function validarSenhaLogsRestrito(
     return { valid: false, error: 'Digite a senha de acesso.' };
   }
 
-  // 1. Validação direta e instantânea via RPC SECURITY DEFINER no PostgreSQL (sem interferir na sessão local)
+  const session = getLocalSessionUser();
+
+  if (IS_DEMO_MODE) {
+    if (cleanPass === '123456' || cleanPass === 'austen2026') {
+      return { valid: true, email: session?.email || 'supervisor@austen.demo' };
+    }
+    return { valid: false, error: 'Senha incorreta. Para demonstração use: 123456.' };
+  }
+
+  // 1. Validação via RPC SECURITY DEFINER no PostgreSQL (quando Supabase real configurado)
   try {
-    if (typeof supabase.rpc === 'function') {
+    if (!IS_DEMO_MODE && typeof supabase.rpc === 'function') {
       const { data, error } = await supabase.rpc('verificar_senha_logs', { p_senha: cleanPass });
       const rpcRes = data as RpcLogsCheckResult | null;
-      if (!error && rpcRes) {
-        if (rpcRes.autorizado === true) {
-          return { valid: true, email: rpcRes.email };
-        }
-        return { valid: false, error: rpcRes.erro || 'Senha incorreta ou sem permissão.' };
+      if (!error && rpcRes?.autorizado === true) {
+        return { valid: true, email: rpcRes.email };
       }
     }
   } catch {
-    // Tenta fallback se RPC falhar
+    // Segue para validação no backend Express
   }
 
-  // 2. Fallback via endpoint do servidor Express (/api/auth/verify-logs-password)
+  // 2. Validação autenticada no backend Express
+  if (!session?.token) {
+    return { valid: false, error: 'Sessão autenticada obrigatória para acessar logs.' };
+  }
+
   try {
     const res = await fetch('/api/auth/verify-logs-password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.token}`,
+      },
       body: JSON.stringify({ password: cleanPass }),
     });
-    if (res.ok) {
-      const result = (await res.json()) as { valid?: boolean; email?: string; error?: string };
-      if (result.valid) {
-        return { valid: true, email: result.email };
-      }
-      return { valid: false, error: result.error || 'Senha incorreta ou sem permissão.' };
+    const result = (await res.json().catch(() => ({}))) as { valid?: boolean; email?: string; error?: string };
+    if (res.ok && result.valid) {
+      return { valid: true, email: result.email || session.email };
     }
+    return { valid: false, error: result.error || 'Senha incorreta ou sem permissão.' };
   } catch (err) {
     console.warn('[Austen Auth] Falha ao validar senha de logs via Express:', err);
+    return { valid: false, error: 'Erro ao comunicar com o servidor de autenticação.' };
   }
-
-  return {
-    valid: false,
-    error: 'Acesso negado: senha incorreta ou não pertencente aos 3 logins autorizados.',
-  };
 }
