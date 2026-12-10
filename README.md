@@ -4,7 +4,7 @@ Painel de controle e validação operacional em tempo real para acompanhamento d
 
 > **Estudo de Caso completo:** [Leia a história, arquitetura e decisões técnicas](./CASE_STUDY.md)  
 > **Demo ao Vivo (Vercel):** [Acessar Demo](https://austen-controle.vercel.app/)  
-> **Vídeo de Demonstração (YouTube):** [Assistir no YouTube](https://youtu.be/wUZdp4jYb5M)
+> **Vídeo de Demonstração (YouTube):** [Assistir no YouTube](https://youtu.be/OW81uJkQF7Y)
 
 ---
 
