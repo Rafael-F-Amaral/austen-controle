@@ -3,6 +3,7 @@
 Painel de controle e validação operacional em tempo real para acompanhamento de máquinas, ajuste de contagens, aprovação de produção, boletim A4 e auditoria de turno.
 
 > **Estudo de Caso completo:** [Leia a história, arquitetura e decisões técnicas](./CASE_STUDY.md)  
+> **Demo ao Vivo (Vercel):** [Acessar Demo](https://austen-controle.vercel.app/)  
 > **Vídeo de Demonstração (YouTube):** [Assistir no YouTube](https://youtu.be/wUZdp4jYb5M)
 
 ---
