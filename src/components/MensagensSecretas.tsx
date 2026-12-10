@@ -21,10 +21,10 @@ interface PresencaRow {
 }
 
 const APONTADORAS_PADRAO: Array<{ nome: string; email: string }> = [
-  { nome: 'Patrícia Viana', email: 'turno1@austen.demo' },
-  { nome: 'Simone Barreto', email: 'montagem.a@austen.demo' },
-  { nome: 'Tatiane Moura', email: 'qualidade@austen.demo' },
-  { nome: 'Luciana Farias', email: 'montagem.b@austen.demo' },
+  { nome: 'Patrícia Viana', email: 'apontamento.turno1@austen.demo' },
+  { nome: 'Simone Barreto', email: 'apontamento.montagem@austen.demo' },
+  { nome: 'Tatiane Moura', email: 'apontamento.qualidade@austen.demo' },
+  { nome: 'Luciana Farias', email: 'apontamento.montagem.b@austen.demo' },
 ];
 
 interface Props {
@@ -125,7 +125,11 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
             }
           }
 
-          const nomeFormatado = nomeBruto.charAt(0).toUpperCase() + nomeBruto.slice(1).toLowerCase();
+          const nomeFormatado = nomeBruto
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+            .join(' ');
 
           map.set(key, {
             user_key: row.user_key || row.email || key,

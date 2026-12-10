@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { LogOut, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, LogOut, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
   filterAndSortAuditLogs,
@@ -173,6 +173,18 @@ export default function LogsAuditPage() {
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               <span>{authorizedEmail}</span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                window.history.pushState({}, '', '/');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-medium text-zinc-200 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Painel
+            </button>
 
             <button
               onClick={handleLock}

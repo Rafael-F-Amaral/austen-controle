@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { AlertCircle, Eye, EyeOff, KeyRound, Lock, RefreshCw } from 'lucide-react';
-import { validarSenhaLogsRestrito } from '../../lib/auth';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, KeyRound, Lock, RefreshCw } from 'lucide-react';
+import { IS_DEMO_MODE, validarSenhaLogsRestrito } from '../../lib/auth';
 
 interface LogsAuthGateProps {
   onAuthorized: (email: string) => void;
@@ -52,6 +52,11 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
             Insira sua credencial de segurança para visualizar a tabela{' '}
             <code className="text-amber-300 font-mono">log_edit</code>
           </p>
+          {IS_DEMO_MODE && (
+            <div className="mt-3 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-amber-200">
+              Modo Portfólio — senha de demonstração: <strong className="text-amber-400">123456</strong>
+            </div>
+          )}
         </div>
 
         <form onSubmit={handlePasswordLogin} className="space-y-4">
@@ -106,6 +111,18 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
                 Desbloquear Logs
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              window.history.pushState({}, '', '/');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }}
+            className="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Voltar ao Austen Controle
           </button>
         </form>
       </div>

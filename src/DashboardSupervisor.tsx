@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
-import { 
-  Menu, 
-  X, 
-  LogOut, 
-  LayoutDashboard, 
-  GitBranch, 
-  History, 
-  ClipboardCheck, 
-  Scan, 
-  Settings
+import {
+  Menu,
+  X,
+  LogOut,
+  LayoutDashboard,
+  GitBranch,
+  History,
+  ClipboardCheck,
+  Scan,
+  Settings,
+  ShieldCheck,
+  MessageSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -163,7 +165,7 @@ export default function Dashboard({ userEmail, onLogout, addToast, mode: _mode }
                     <span className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest px-2 mb-1">
                       Módulos de Controle
                     </span>
-                    {menuItems.map((item) => {
+                    {menuItems.filter((item) => item.id !== 'configuracoes').map((item) => {
                       const isActive = activePath === item.path;
                       const Icon = item.icon;
                       return (
@@ -184,6 +186,49 @@ export default function Dashboard({ userEmail, onLogout, addToast, mode: _mode }
                         </button>
                       );
                     })}
+                  </div>
+
+                  {/* FERRAMENTAS ADMINISTRATIVAS (DESKTOP & MOBILE) */}
+                  <div className="flex flex-col gap-1 border-b border-white/[0.06] pb-2">
+                    <span className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest px-2 mb-1">
+                      Administração & Auditoria
+                    </span>
+                    <button
+                      onClick={() => {
+                        setActivePath('/configuracoes');
+                        setIsMenuOpen(false);
+                      }}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg font-mono text-xs transition-colors cursor-pointer ${
+                        activePath === '/configuracoes'
+                          ? 'bg-[#7B2CBF]/20 text-[#c77dff] font-bold border border-[#7B2CBF]/40'
+                          : 'text-zinc-300 hover:text-white hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <Settings className={`w-3.5 h-3.5 ${activePath === '/configuracoes' ? 'text-[#c77dff]' : 'text-zinc-400'}`} />
+                      <span className="uppercase tracking-wider">Configurações</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        window.history.pushState({}, '', '/logs');
+                        window.dispatchEvent(new PopStateEvent('popstate'));
+                      }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg font-mono text-xs text-zinc-300 hover:text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                      <span className="uppercase tracking-wider">Auditoria (/logs)</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        window.history.pushState({}, '', '/mensagens');
+                        window.dispatchEvent(new PopStateEvent('popstate'));
+                      }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg font-mono text-xs text-zinc-300 hover:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="uppercase tracking-wider">Mensagens (/mensagens)</span>
+                    </button>
                   </div>
 
                   {/* LOGOUT */}

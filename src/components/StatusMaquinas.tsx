@@ -101,7 +101,7 @@ const StatusMaquinas = React.memo(function StatusMaquinas({ machines }: StatusMa
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 bg-zinc-950/60 p-2 rounded-xl border border-zinc-850">
+      <div className="flex items-center gap-2.5 bg-zinc-950/60 p-2 rounded-xl border border-zinc-800">
         <label
           htmlFor="filtro-status-maquinas"
           className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 pl-2 cursor-pointer"
@@ -305,7 +305,7 @@ const StatusMaquinas = React.memo(function StatusMaquinas({ machines }: StatusMa
                         <span className="font-bold text-white tracking-wider">{numDisplay}</span>
                       </td>
                       <td className="px-3 py-2.5 border-r border-zinc-800/60 whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-zinc-850 text-zinc-300 border border-zinc-750">
+                        <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-700">
                           {tipoMaq}
                         </span>
                       </td>
@@ -342,7 +342,7 @@ const StatusMaquinas = React.memo(function StatusMaquinas({ machines }: StatusMa
                       </td>
                       <td className="px-3.5 py-2.5 border-r border-zinc-800/60 text-right whitespace-nowrap">
                         {pecasCount > 0 ? (
-                          <span className="font-mono font-bold text-white text-xs bg-zinc-850/80 px-2 py-0.5 rounded border border-zinc-750">
+                          <span className="font-mono font-bold text-white text-xs bg-zinc-900/80 px-2 py-0.5 rounded border border-zinc-700">
                             {pecasCount.toLocaleString('pt-BR')}{' '}
                             <span className="text-[10px] text-zinc-400 font-normal">un</span>
                           </span>

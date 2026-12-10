@@ -110,46 +110,106 @@ const MOCK_APROVACAO_PROCESSES = [
   { proc: 'Cabeamento do Painel', cat: 'Painéis de Controle', maq: '18', tipo: 'Elétrica', conf: 105, ref: 1, retP: 0, retT: 0, op: 'NATÁLIA CAMPOS' },
 ];
 
+function normalizeMachineNumber(raw?: string | null): string {
+  const str = String(raw || '').trim().toUpperCase();
+  if (!str) return '02';
+  const digits = str.replace(/\D/g, '');
+  if (digits) return digits.padStart(2, '0');
+  return str.replace(/^M[AÁ]Q\.?\s*/i, '').replace(/^MQ-?/i, '') || '02';
+}
+
+function normalizeTimeHHMM(raw?: string | null, fallback = '07:05'): string {
+  if (!raw) return fallback;
+  const s = String(raw).trim();
+  if (/^\d{2}:\d{2}/.test(s)) return s.slice(0, 5);
+  if (s.includes('T') && s.length >= 16) return s.slice(11, 16);
+  return fallback;
+}
+
+function computeDurationLabel(horaIni: string, horaFim: string, fallback = '04h 35m'): string {
+  const parseMin = (hhmm: string) => {
+    const parts = hhmm.split(':');
+    if (parts.length < 2) return null;
+    const h = Number(parts[0]);
+    const m = Number(parts[1]);
+    if (Number.isNaN(h) || Number.isNaN(m)) return null;
+    return h * 60 + m;
+  };
+  const ini = parseMin(horaIni);
+  const fim = parseMin(horaFim);
+  if (ini === null || fim === null || fim <= ini) return fallback;
+  const diff = fim - ini;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+}
+
+function extractIsoDate(r: RawRegistroProducao): string {
+  const raw = r.data || r.data_registro || r.data_producao || r.data_apontamento || r.created_at || '';
+  return String(raw).slice(0, 10);
+}
+
+function isRowApproved(r: RawRegistroProducao): boolean {
+  if (r.is_aprovado === true) return true;
+  if (r.aprovado_analise === true || r.aprovado_analise === 'true') return true;
+  const st = String(r.status_aprovacao || r.status || '').trim().toLowerCase();
+  return st === 'aprovado' || st === 'validado';
+}
+
 export function buildApontamentosList(
   realRegs: RawRegistroProducao[],
   filterDate: string,
   supervisorNome: string
 ): ApontamentoItem[] {
   const list: ApontamentoItem[] = [];
+  const seenIds = new Set<string>();
 
   if (realRegs.length > 0) {
     realRegs.forEach((r, idx) => {
-      const proc = anonymizeProcessName(r.operacao_nome || r.processo_nome || r.processo || 'USINAGEM DE BLOCO HIDRÁULICO');
-      const cat = anonymizeCategoryName(r.produto_nome || r.categoria || r.linha || 'Módulos Hidráulicos');
+      if (!r) return;
+      const rowDate = extractIsoDate(r);
+      if (filterDate && rowDate && rowDate !== filterDate) return;
+
+      const dedupeKey = String(r.id || `${rowDate}|${r.num_maquina || r.maquina}|${r.lote}|${r.operacao_nome || r.processo}`);
+      if (seenIds.has(dedupeKey)) return;
+      seenIds.add(dedupeKey);
+
+      const proc = anonymizeProcessName(r.operacao_nome || r.processo_nome || r.processo || 'Usinagem do Bloco');
+      const cat = anonymizeCategoryName(
+        r.categoria_nome || r.produto_nome || r.categoria || r.linha || 'Módulos Hidráulicos'
+      );
       const op = anonymizeOperatorName(r.operadora_nome || r.operadora || 'RICARDO NOGUEIRA');
-      const total = Number(r.quantidade || r.quantidade_pecas || 0);
+      const total = Number(r.quantidade || r.quantidade_pecas || r.producao_conforme || 0);
       const ref = Number(r.refugo || 0);
       const retP = Number(r.retrabalho_proprio || 0);
       const retT = Number(r.retrabalho_terceiro || 0);
       const conf = Math.max(0, total - (ref + retT));
-      const horaIni = r.hora_inicio || (r.created_at ? r.created_at.slice(11, 16) : '07:05');
-      const horaFim = r.hora_fim || (r.updated_at ? r.updated_at.slice(11, 16) : '11:30');
+      const horaIni = normalizeTimeHHMM(r.horario_inicio || r.hora_inicio || r.inicio, '07:05');
+      const horaFim = normalizeTimeHHMM(r.horario_termino || r.hora_fim || r.fim, '11:45');
+      const tempoAtivo = r.tempo_sessao_str || computeDurationLabel(horaIni, horaFim, '04h 35m');
+      const approved = isRowApproved(r);
+      const statusAtual = String(r.status_atual || r.status || '').trim().toUpperCase();
 
       list.push({
         id: String(r.id || `reg-${idx}`),
         codigo: r.codigo_manual_curto || `APT-${(1000 + idx).toString()}`,
-        data: r.data || filterDate,
+        data: rowDate || filterDate,
         horaInicio: horaIni,
         horaFim: horaFim,
-        tempoAtivo: r.tempo_sessao_str || '03h 45m',
+        tempoAtivo,
         processo: proc,
         categoria: cat,
         operadora: op,
-        numMaquina: String(r.num_maquina || r.numero_maquina || '02'),
+        numMaquina: normalizeMachineNumber(r.num_maquina || r.numero_maquina || r.maquina),
         tipoMaquina: r.tipo_maquina || 'CNC',
         conforme: conf,
         refugo: ref,
         retraProprio: retP,
         retraTerceiro: retT,
         totalPecas: total,
-        pph: Number(r.pph || Math.round(conf / 3.75) || 28),
-        status: r.is_aprovado ? 'APROVADO' : r.status_atual === 'PRODUZINDO' ? 'PRODUZINDO' : 'ENCERRADO',
-        aprovadoPor: r.aprovado_por || (r.is_aprovado ? supervisorNome : undefined),
+        pph: Number(r.pph || Math.round(conf / 4.5) || 28),
+        status: approved ? 'APROVADO' : statusAtual === 'PRODUZINDO' ? 'PRODUZINDO' : 'EM AUDITORIA',
+        aprovadoPor: r.aprovado_por || (approved ? supervisorNome : undefined),
         observacao: r.observacao || 'Leitura de código de barras confirmada no posto.',
         lote: r.lote_nome || r.lote || `LT-${50 + idx}`,
       });
@@ -205,30 +265,45 @@ export function buildAprovacaoRegistrosList(
   supervisorNome: string
 ): RegistroAprovacao[] {
   const combined: RegistroAprovacao[] = [];
+  const seenIds = new Set<string>();
 
   rawCombined.forEach((r, idx) => {
     if (!r) return;
-    const total = Number(r.quantidade || r.quantidade_pecas || 0);
+    const rowDate = extractIsoDate(r);
+    if (filterDate && rowDate && rowDate !== filterDate) return;
+
+    const dedupeKey = String(r.id || `${rowDate}|${r.num_maquina || r.maquina}|${r.lote}|${r.operacao_nome || r.processo}`);
+    if (seenIds.has(dedupeKey)) return;
+    seenIds.add(dedupeKey);
+
+    const total = Number(r.quantidade || r.quantidade_pecas || r.producao_conforme || 0);
     const ref = Number(r.refugo || 0);
     const retP = Number(r.retrabalho_proprio || 0);
     const retT = Number(r.retrabalho_terceiro || 0);
     const conf = Math.max(0, total - (ref + retT));
     const opName = anonymizeOperatorName(r.operadora_nome || r.operadora || 'RICARDO NOGUEIRA');
-    const procName = anonymizeProcessName(r.operacao_nome || r.processo_nome || r.processo || 'USINAGEM DE BLOCO HIDRÁULICO');
-    const catName = anonymizeCategoryName(r.produto_nome || r.categoria || 'Módulos Hidráulicos');
+    const procName = anonymizeProcessName(r.operacao_nome || r.processo_nome || r.processo || 'Usinagem do Bloco');
+    const catName = anonymizeCategoryName(
+      r.categoria_nome || r.produto_nome || r.categoria || r.linha || 'Módulos Hidráulicos'
+    );
+    const horaIni = normalizeTimeHHMM(r.horario_inicio || r.hora_inicio || r.inicio, '07:05');
+    const horaFim = normalizeTimeHHMM(r.horario_termino || r.hora_fim || r.fim, '11:45');
+    const duracao = r.tempo_sessao_str || computeDurationLabel(horaIni, horaFim, '04h 40m');
+    const approved = isRowApproved(r);
+    const statusUpper = String(r.status_aprovacao || r.status || '').trim().toUpperCase();
 
     combined.push({
       id: String(r.id || `reg-${idx}`),
       codigo: r.codigo_manual_curto || `APT-${1000 + idx}`,
       lote: r.lote_nome || r.lote || `LT-${50 + idx}`,
-      data: r.data || filterDate,
-      horaInicio: r.hora_inicio || '07:05',
-      horaFim: r.hora_fim || '11:45',
-      duracao: r.tempo_sessao_str || '04h 40m',
+      data: rowDate || filterDate,
+      horaInicio: horaIni,
+      horaFim: horaFim,
+      duracao,
       processo: procName,
       categoria: catName,
       operadora: opName,
-      numMaquina: String(r.num_maquina || r.numero_maquina || '02'),
+      numMaquina: normalizeMachineNumber(r.num_maquina || r.numero_maquina || r.maquina),
       tipoMaquina: r.tipo_maquina || 'CNC',
       conforme: conf,
       refugo: ref,
@@ -236,9 +311,9 @@ export function buildAprovacaoRegistrosList(
       retraTerceiro: retT,
       totalPecas: total,
       pph: Number(r.pph || Math.round(conf / 4.6) || 28),
-      status: r.is_aprovado ? 'APROVADO' : r.status === 'REJEITADO' ? 'REJEITADO' : 'PENDENTE',
-      aprovadoPor: r.aprovado_por || (r.is_aprovado ? supervisorNome : undefined),
-      aprovadoEm: r.aprovado_em,
+      status: statusUpper === 'REJEITADO' ? 'REJEITADO' : approved ? 'APROVADO' : 'PENDENTE',
+      aprovadoPor: r.aprovado_por || (approved ? supervisorNome : undefined),
+      aprovadoEm: r.aprovado_em || (approved ? 'Hoje, 11:50' : undefined),
       observacoes: r.observacao || 'Lote inspecionado e pronto para validação.',
     });
   });

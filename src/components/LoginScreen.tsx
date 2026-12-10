@@ -33,7 +33,7 @@ interface SsoMessagePayload {
 }
 
 export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }: LoginScreenProps) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => (IS_DEMO_MODE ? 'supervisor@austen.local' : ''));
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);

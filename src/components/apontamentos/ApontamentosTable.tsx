@@ -55,9 +55,9 @@ export function ApontamentosTable({
       <div className="w-full overflow-x-auto max-h-[660px] overflow-y-auto relative">
         <table className="w-full table-fixed border-collapse font-sans text-xs">
           <colgroup>
-            <col style={{ width: '8.5%' }} />
+            <col style={{ width: '9.5%' }} />
             <col style={{ width: '10%' }} />
-            <col style={{ width: '18%' }} />
+            <col style={{ width: '17%' }} />
             <col style={{ width: '11%' }} />
             <col style={{ width: '8.5%' }} />
             <col style={{ width: '7.5%' }} />
@@ -135,13 +135,13 @@ export function ApontamentosTable({
                             role="button"
                             onClick={(e) => onCopy(item.codigo, e)}
                             title="Clique para copiar código"
-                            className="font-mono font-bold text-purple-300 text-xs hover:text-white flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 hover:border-purple-500/60 transition-colors"
+                            className="font-mono font-bold text-purple-300 text-xs hover:text-white inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 hover:border-purple-500/60 transition-colors whitespace-nowrap"
                           >
                             <span>{item.lote}</span>
                             {isCopied ? (
-                              <Check size={11} className="text-emerald-400" />
+                              <Check size={11} className="text-emerald-400 shrink-0" />
                             ) : (
-                              <Copy size={11} className="text-zinc-500 hover:text-purple-300" />
+                              <Copy size={11} className="text-zinc-500 hover:text-purple-300 shrink-0" />
                             )}
                           </span>
                         </div>
@@ -213,6 +213,10 @@ export function ApontamentosTable({
                         ) : item.status === 'PRODUZINDO' ? (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-blue-950/60 text-blue-300 border border-blue-600/50 inline-flex items-center gap-1 shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" /> Produzindo
+                          </span>
+                        ) : item.status === 'EM AUDITORIA' ? (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-amber-950/60 text-amber-300 border border-amber-600/50 inline-flex items-center gap-1 shadow-sm">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> Pendente
                           </span>
                         ) : (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-zinc-900 text-zinc-400 border border-zinc-800 inline-block">

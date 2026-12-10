@@ -197,7 +197,7 @@ export function OperadorGraficosCascata({
             <span className="text-purple-400">Média T30 Op</span>
           </div>
 
-          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-850">
+          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-800">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={individualHourlyData}>
                 <CartesianGrid stroke="#22232e" strokeDasharray="3 3" />
@@ -277,7 +277,7 @@ export function OperadorGraficosCascata({
             </span>
           </div>
 
-          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-850">
+          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-800">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={compHourlyData}>
                 <CartesianGrid stroke="#22232e" strokeDasharray="3 3" />

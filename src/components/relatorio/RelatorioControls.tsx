@@ -283,7 +283,7 @@ export function RelatorioControls({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-9 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
           <div className="space-y-1">
             <label className="h-4 flex items-center text-[10px] font-bold text-zinc-400 uppercase tracking-wider truncate">
               Período

@@ -12,7 +12,7 @@ import {
   Users,
   Shield,
 } from 'lucide-react';
-import { generateUUID, getLocalSessionUser } from '../lib/auth';
+import { generateUUID, getLocalSessionUser, IS_DEMO_MODE } from '../lib/auth';
 import {
   fetchSupervisoresConfig,
   upsertSupervisorConfig,
@@ -91,18 +91,26 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
         throw new Error('Sessão autenticada obrigatória para criar credenciais.');
       }
 
-      const hashRes = await fetch('/api/auth/hash-supervisor-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.token}`,
-        },
-        body: JSON.stringify({ password: novaSenha.trim() }),
-      });
+      let derivedHash = '';
+      if (IS_DEMO_MODE) {
+        const encoded = new TextEncoder().encode(novaSenha.trim());
+        const digest = await crypto.subtle.digest('SHA-256', encoded);
+        derivedHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+      } else {
+        const hashRes = await fetch('/api/auth/hash-supervisor-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.token}`,
+          },
+          body: JSON.stringify({ password: novaSenha.trim() }),
+        });
 
-      const hashBody = (await hashRes.json().catch(() => ({}))) as { hash?: string; error?: string };
-      if (!hashRes.ok || !hashBody.hash) {
-        throw new Error(hashBody.error || 'Falha ao derivar hash seguro da senha no servidor.');
+        const hashBody = (await hashRes.json().catch(() => ({}))) as { hash?: string; error?: string };
+        if (!hashRes.ok || !hashBody.hash) {
+          throw new Error(hashBody.error || 'Falha ao derivar hash seguro da senha no servidor.');
+        }
+        derivedHash = hashBody.hash;
       }
 
       const chaveFinal = `senha_${generateUUID()}`;
@@ -111,7 +119,7 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
         chave: chaveFinal,
         nome_responsavel: nomeResponsavel.trim(),
         updated_at: new Date().toISOString(),
-        valor_hash: hashBody.hash,
+        valor_hash: derivedHash,
       });
 
       const msg = `Nova senha criada para "${nomeResponsavel.trim()}" com sucesso!`;

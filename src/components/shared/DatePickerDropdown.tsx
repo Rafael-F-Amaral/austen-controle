@@ -25,7 +25,7 @@ export function DatePickerDropdown({
   selectedDate,
   onSelectDate,
   containerClassName,
-  dropdownClassName = 'absolute top-full left-0 mt-2 p-3 bg-[#121214] border border-zinc-850 rounded-lg shadow-2xl z-50 w-64 select-none',
+  dropdownClassName = 'absolute top-full left-0 mt-2 p-3 bg-[#121214] border border-zinc-800 rounded-lg shadow-2xl z-50 w-64 select-none',
   showTodayButton = false,
   todayIso = new Date().toISOString().split('T')[0],
   renderTrigger,

@@ -458,11 +458,11 @@ export default function ScannerCaixas() {
             </div>
           </div>
 
-          <div className="relative w-full aspect-[4/3] bg-black rounded-xl overflow-hidden border border-zinc-800 flex items-center justify-center shadow-inner">
+          <div className="relative w-full aspect-video max-h-[340px] bg-black rounded-xl overflow-hidden border border-zinc-800 flex items-center justify-center shadow-inner">
             <div id={readerId} className="w-full h-full object-cover" />
 
-            <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-8">
-              <div className="w-60 h-60 border-2 border-dashed border-[#7B2CBF]/60 rounded-2xl relative flex items-center justify-center shadow-[0_0_35px_rgba(123,44,191,0.3)]">
+            <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+              <div className="w-48 h-48 border-2 border-dashed border-[#7B2CBF]/60 rounded-2xl relative flex items-center justify-center shadow-[0_0_35px_rgba(123,44,191,0.3)]">
                 <div className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-[#c77dff]" />
                 <div className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-[#c77dff]" />
                 <div className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-[#c77dff]" />
@@ -505,8 +505,8 @@ export default function ScannerCaixas() {
               type="text"
               value={manualCodeInput}
               onChange={(e) => setManualCodeInput(e.target.value.toUpperCase())}
-              placeholder="digite o numero da maquina"
-              className="flex-1 bg-[#12141f] border border-zinc-850 focus:border-[#7B2CBF] rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-zinc-500 outline-none uppercase font-bold tracking-wider transition-colors shadow-inner"
+              placeholder="Digite o número da máquina (ex: MQ-01)"
+              className="flex-1 bg-[#12141f] border border-zinc-800 focus:border-[#7B2CBF] rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-zinc-500 outline-none uppercase font-bold tracking-wider transition-colors shadow-inner"
             />
             <button
               type="submit"

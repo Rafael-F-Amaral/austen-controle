@@ -89,7 +89,7 @@ export function AprovacaoTable({
                   type="checkbox"
                   checked={paginatedRegistros.length > 0 && selectedIds.size === paginatedRegistros.length}
                   onChange={onSelectAll}
-                  className="w-3.5 h-3.5 rounded border-zinc-700 bg-zinc-900 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                  className="w-3.5 h-3.5 rounded border-zinc-700 bg-zinc-900 accent-[#7B2CBF] [color-scheme:dark] focus:ring-purple-500 cursor-pointer"
                 />
               </th>
               <SortableTh field="lote" label="Lote" activeField={sortField} direction={sortDirection} onSort={onSort} className="px-2.5 py-2.5 text-[10.5px] uppercase tracking-wider font-bold text-zinc-300 hover:text-white hover:bg-zinc-800/50 cursor-pointer border-r border-zinc-800/80 transition-colors" />
@@ -147,7 +147,7 @@ export function AprovacaoTable({
                           type="checkbox"
                           checked={isSelected}
                           onChange={(e) => onToggleSelect(item.id, e)}
-                          className="w-3.5 h-3.5 rounded border-zinc-700 bg-zinc-900 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                          className="w-3.5 h-3.5 rounded border-zinc-700 bg-zinc-900 accent-[#7B2CBF] [color-scheme:dark] focus:ring-purple-500 cursor-pointer"
                         />
                       </td>
                       <td className="px-2.5 py-2.5 border-r border-zinc-800/60 font-mono text-xs text-zinc-300">
