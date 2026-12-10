@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express';
 import path from 'path';
 import type { Server } from 'http';
 import { getServerPort } from './server/config';
-import { securityHeaders } from './server/middleware/security';
+import { createRateLimiter, securityHeaders } from './server/middleware/security';
 import { systemRouter } from './server/routes/system.routes';
 import { authRouter } from './server/routes/auth.routes';
 import { supabaseProxyRouter } from './server/routes/supabaseProxy.routes';
@@ -13,6 +13,7 @@ const PORT = getServerPort();
 app.disable('x-powered-by');
 app.use(securityHeaders);
 app.use(express.json({ limit: '1mb' }));
+app.use('/api', createRateLimiter(120, 60_000));
 
 app.use('/api', systemRouter);
 app.use('/api/auth', authRouter);

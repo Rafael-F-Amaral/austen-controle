@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  escapeHtml,
   isValidIdentifier,
   maskErrorMessage,
   sanitizeInteger,
@@ -8,8 +9,9 @@ import {
 } from '../lib/security';
 
 describe('security utilities', () => {
-  it('strips HTML tags and control characters in sanitizeString', () => {
-    expect(sanitizeString('  <b>Maria</b>\u0007  ')).toBe('Maria');
+  it('escapes HTML entities and strips control characters in sanitizeString', () => {
+    expect(sanitizeString('  <b>Maria</b>\u0007  ')).toBe('&lt;b&gt;Maria&lt;&#x2F;b&gt;');
+    expect(escapeHtml('<script>"test"</script>')).toBe('&lt;script&gt;&quot;test&quot;&lt;&#x2F;script&gt;');
     expect(sanitizeString(null)).toBe('');
     expect(sanitizeString(42)).toBe('42');
   });

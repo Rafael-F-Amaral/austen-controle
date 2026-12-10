@@ -12,7 +12,13 @@ import MensagensSecretas from './components/MensagensSecretas';
 import LogsAuditPage from './components/LogsAuditPage';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { useIdleTimeout } from './hooks/useIdleTimeout';
-import { getLocalSessionUser, setLocalSessionUser, type UserSession } from './lib/auth';
+import {
+  generateUUID,
+  getLocalSessionUser,
+  IS_DEMO_MODE,
+  setLocalSessionUser,
+  type UserSession,
+} from './lib/auth';
 import { supabase } from './lib/supabase';
 import type { ToastType } from './types/supervisao';
 
@@ -54,49 +60,60 @@ export default function App() {
     return () => window.removeEventListener('popstate', checkRoute);
   }, []);
 
-  // Sincronização automática em segundo plano para restaurar a sessão ativa sem flickeio
+  // Sincronização fail-closed para restaurar a sessão ativa
   useEffect(() => {
     const checkActiveSession = async () => {
       const savedUser = getLocalSessionUser();
       if (!savedUser) return;
+
+      if (IS_DEMO_MODE) {
+        setUser(savedUser);
+        return;
+      }
+
       try {
         const email = savedUser.email?.toLowerCase() || '';
-        const isAdmin =
-          email.includes('admin') ||
-          email.includes('supervisor') ||
-          email.includes('gerente') ||
-          email.includes('diretoria') ||
-          email.includes('auditor');
-        if (isAdmin) {
-          setUser(savedUser);
-          return;
-        }
-
-        const { data: perm } = await supabase
+        const { data: perm, error } = await supabase
           .from('austen_usuarios_permissoes')
           .select('perfil, modulos_permitidos, acesso_total, ativo')
           .eq('email', email)
           .maybeSingle();
 
-        if (perm && (!perm.ativo || (!perm.acesso_total && !perm.modulos_permitidos?.includes('supervisao')))) {
-          console.warn('[Austen Controle] Sessão local encerrada: usuário sem permissão para Controle.');
+        const allowed =
+          !error &&
+          perm &&
+          perm.ativo &&
+          (perm.acesso_total ||
+            perm.modulos_permitidos?.includes('supervisao') ||
+            perm.modulos_permitidos?.includes('controle'));
+
+        if (!allowed) {
+          console.warn('[Austen Controle] Sessão local encerrada: usuário sem permissão ativa.');
           setLocalSessionUser(null);
           setUser(null);
-        } else {
-          setUser(savedUser);
+          return;
         }
+
+        const perfilLower = String(perm.perfil || '').toLowerCase();
+        const verifiedRole: 'admin' | 'colaboradora' =
+          perm.acesso_total || perfilLower === 'admin' || perfilLower === 'administrador' || perfilLower === 'supervisor'
+            ? 'admin'
+            : 'colaboradora';
+
+        setUser({ ...savedUser, role: verifiedRole });
       } catch {
-        setUser(savedUser);
+        // Fail-closed: clear unverified session on verification failure
+        setLocalSessionUser(null);
+        setUser(null);
       }
     };
     void checkActiveSession();
   }, []);
 
   const addToast = useCallback((text: string, type: ToastType) => {
-    // Expurgar todas as mensagens de sucesso que aparecem no canto inferior direito
     if (type === 'success') return;
 
-    const id = Math.random().toString();
+    const id = generateUUID();
     setToasts((prev) => [...prev, { id, text, type }]);
 
     const timerId = setTimeout(() => {
@@ -142,7 +159,8 @@ export default function App() {
     );
   }
 
-  if (isMensagensRoute) {
+  // /mensagens protegido: exige sessão autenticada de supervisor/administrador
+  if (isMensagensRoute && user && user.role === 'admin') {
     return (
       <ErrorBoundary fallbackTitle="Falha no Módulo de Mensagens">
         <MensagensSecretas

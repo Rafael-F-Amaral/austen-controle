@@ -1,18 +1,96 @@
-import { Router, type Request, type Response } from 'express';
+import crypto from 'crypto';
+import { Router, type Response } from 'express';
 import { MOCK_STATUS_MAQUINAS, mockStore, type MockRecord } from '../mockStore';
-import { normalizeIdentifier } from '../middleware/security';
+import {
+  normalizeIdentifier,
+  requireAuth,
+  type AuthenticatedRequest,
+} from '../middleware/security';
 
 export const supabaseProxyRouter = Router();
 
-supabaseProxyRouter.get('/etiquetas', (req: Request, res: Response) => {
+// All proxy and operational routes require verified Bearer JWT authentication
+supabaseProxyRouter.use(requireAuth);
+
+const ALLOWED_TABLES = new Set([
+  'database_etiquetas',
+  'ocorrencias_terminal',
+  'status_tempo_real_maquinas',
+  'vw_status_atual_maquinas',
+  'apontamentos',
+  'registros_producao_terminal',
+  'vw_registro_caixas_detalhado',
+  'historico_caixas',
+]);
+
+const ALLOWED_FIELDS_BY_TABLE: Record<string, Set<string>> = {
+  database_etiquetas: new Set(['lote', 'quantidade_padrao', 'modelo', 'tamanho', 'unidade', 'ativo']),
+  ocorrencias_terminal: new Set([
+    'num_maquina',
+    'tipo_ocorrencia',
+    'descricao',
+    'operacao_nome',
+    'operadora_nome',
+    'horario_inicio',
+    'status',
+    'resolvido_por',
+    'resolvido_em',
+  ]),
+  apontamentos: new Set([
+    'maquina',
+    'num_maquina',
+    'operacao',
+    'operacao_nome',
+    'operadora',
+    'operadora_nome',
+    'apontadora',
+    'quantidade',
+    'lote',
+    'ordem_producao',
+    'status',
+    'observacao',
+  ]),
+  registros_producao_terminal: new Set([
+    'maquina',
+    'num_maquina',
+    'operacao',
+    'operacao_nome',
+    'operadora',
+    'operadora_nome',
+    'apontadora',
+    'quantidade',
+    'lote',
+    'ordem_producao',
+    'status',
+    'observacao',
+  ]),
+};
+
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function pickAllowedFields(source: unknown, allowedFields: Set<string>): MockRecord {
+  const result: MockRecord = {};
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
+    return result;
+  }
+  for (const [key, value] of Object.entries(source as Record<string, unknown>)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
+    if (allowedFields.has(key)) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+supabaseProxyRouter.get('/etiquetas', (req: AuthenticatedRequest, res: Response) => {
   const rawSchema = req.query.schema;
   const rawTable = req.query.table || 'database_etiquetas';
 
   const table = normalizeIdentifier(rawTable);
   const schema = rawSchema !== undefined ? normalizeIdentifier(rawSchema) : null;
 
-  if (!table || (rawSchema !== undefined && !schema)) {
-    res.status(400).json({ error: 'Identificador de schema ou tabela inválido.' });
+  if (!table || !ALLOWED_TABLES.has(table) || (rawSchema !== undefined && !schema)) {
+    res.status(400).json({ error: 'Identificador de schema ou tabela não permitido.' });
     return;
   }
 
@@ -31,7 +109,7 @@ supabaseProxyRouter.get('/etiquetas', (req: Request, res: Response) => {
   res.json(mockStore.etiquetas);
 });
 
-supabaseProxyRouter.post('/supabase/update', (req: Request, res: Response) => {
+supabaseProxyRouter.post('/supabase/update', (req: AuthenticatedRequest, res: Response) => {
   const body = (req.body ?? {}) as {
     schema?: unknown;
     table?: unknown;
@@ -43,22 +121,33 @@ supabaseProxyRouter.post('/supabase/update', (req: Request, res: Response) => {
   const eqField = normalizeIdentifier(body.eqField);
   const schema = body.schema ? normalizeIdentifier(body.schema) : null;
 
-  if (!table || !eqField || (body.schema && !schema)) {
+  if (!table || !ALLOWED_TABLES.has(table) || !eqField || FORBIDDEN_KEYS.has(eqField) || (body.schema && !schema)) {
     res.status(400).json({ error: 'Identificador de schema, tabela ou campo inválido.' });
     return;
   }
 
-  const updateObj = body.updateObj ?? {};
+  const allowedFields = ALLOWED_FIELDS_BY_TABLE[table];
+  if (!allowedFields) {
+    res.status(403).json({ error: 'Atualização não permitida para esta tabela.' });
+    return;
+  }
+
+  const safePatch = pickAllowedFields(body.updateObj, allowedFields);
+  if (Object.keys(safePatch).length === 0) {
+    res.status(400).json({ error: 'Nenhum campo permitido informado para atualização.' });
+    return;
+  }
+
   const eqVal = body.eqVal;
 
   if (table === 'database_etiquetas') {
     mockStore.etiquetas = mockStore.etiquetas.map((e) =>
-      String(e[eqField]) === String(eqVal) ? { ...e, ...updateObj } : e
+      String(e[eqField]) === String(eqVal) ? { ...e, ...safePatch } : e
     );
   }
   if (table === 'ocorrencias_terminal') {
     mockStore.ocorrencias = mockStore.ocorrencias.map((o) =>
-      String(o[eqField]) === String(eqVal) ? { ...o, ...updateObj } : o
+      String(o[eqField]) === String(eqVal) ? { ...o, ...safePatch } : o
     );
   }
   const updated =
@@ -68,7 +157,7 @@ supabaseProxyRouter.post('/supabase/update', (req: Request, res: Response) => {
   res.json({ success: true, data: updated });
 });
 
-supabaseProxyRouter.post('/supabase/insert', (req: Request, res: Response) => {
+supabaseProxyRouter.post('/supabase/insert', (req: AuthenticatedRequest, res: Response) => {
   const body = (req.body ?? {}) as {
     schema?: unknown;
     table?: unknown;
@@ -77,19 +166,26 @@ supabaseProxyRouter.post('/supabase/insert', (req: Request, res: Response) => {
   const table = normalizeIdentifier(body.table);
   const schema = body.schema ? normalizeIdentifier(body.schema) : null;
 
-  if (!table || (body.schema && !schema)) {
+  if (!table || !ALLOWED_TABLES.has(table) || (body.schema && !schema)) {
     res.status(400).json({ error: 'Identificador de schema ou tabela inválido.' });
     return;
   }
 
+  const allowedFields = ALLOWED_FIELDS_BY_TABLE[table];
+  if (!allowedFields) {
+    res.status(403).json({ error: 'Inserção não permitida para esta tabela.' });
+    return;
+  }
+
   const insertArr = body.insertArr ?? [];
-  const items = Array.isArray(insertArr) ? insertArr : [insertArr];
+  const items = Array.isArray(insertArr) ? insertArr.slice(0, 100) : [insertArr];
 
   if (table === 'apontamentos' || table === 'registros_producao_terminal') {
     const inserted = items.map((item) => {
-      const newItem = {
-        id: 'ap-' + Math.random().toString(36).substring(2, 11),
-        ...item,
+      const safeItem = pickAllowedFields(item, allowedFields);
+      const newItem: MockRecord = {
+        id: `ap-${crypto.randomUUID()}`,
+        ...safeItem,
         timestamp: new Date().toISOString(),
       };
       mockStore.apontamentos.unshift(newItem);
@@ -101,15 +197,16 @@ supabaseProxyRouter.post('/supabase/insert', (req: Request, res: Response) => {
 
   if (table === 'ocorrencias_terminal') {
     const inserted = items.map((item) => {
+      const safeItem = pickAllowedFields(item, allowedFields);
       const newItem = {
-        id: 'oc-' + Math.random().toString(36).substring(2, 11),
-        num_maquina: String(item.num_maquina || ''),
-        tipo_ocorrencia: String(item.tipo_ocorrencia || ''),
-        descricao: String(item.descricao || ''),
-        operacao_nome: String(item.operacao_nome || ''),
-        operadora_nome: String(item.operadora_nome || ''),
-        horario_inicio: String(item.horario_inicio || ''),
-        status: String(item.status || 'pendente'),
+        id: `oc-${crypto.randomUUID()}`,
+        num_maquina: String(safeItem.num_maquina || ''),
+        tipo_ocorrencia: String(safeItem.tipo_ocorrencia || ''),
+        descricao: String(safeItem.descricao || ''),
+        operacao_nome: String(safeItem.operacao_nome || ''),
+        operadora_nome: String(safeItem.operadora_nome || ''),
+        horario_inicio: String(safeItem.horario_inicio || ''),
+        status: String(safeItem.status || 'pendente'),
         created_at: new Date().toISOString(),
       };
       mockStore.ocorrencias.unshift(newItem);
@@ -119,10 +216,10 @@ supabaseProxyRouter.post('/supabase/insert', (req: Request, res: Response) => {
     return;
   }
 
-  res.json({ success: true, data: items });
+  res.status(403).json({ error: 'Inserção não permitida para esta tabela.' });
 });
 
-supabaseProxyRouter.post('/supabase/delete', (req: Request, res: Response) => {
+supabaseProxyRouter.post('/supabase/delete', (req: AuthenticatedRequest, res: Response) => {
   const body = (req.body ?? {}) as {
     schema?: unknown;
     table?: unknown;
@@ -133,25 +230,28 @@ supabaseProxyRouter.post('/supabase/delete', (req: Request, res: Response) => {
   const eqField = normalizeIdentifier(body.eqField);
   const schema = body.schema ? normalizeIdentifier(body.schema) : null;
 
-  if (!table || !eqField || (body.schema && !schema)) {
+  if (!table || !ALLOWED_TABLES.has(table) || !eqField || FORBIDDEN_KEYS.has(eqField) || (body.schema && !schema)) {
     res.status(400).json({ error: 'Identificador de schema, tabela ou campo inválido.' });
     return;
   }
 
-  if (table === 'ocorrencias_terminal') {
-    mockStore.ocorrencias = mockStore.ocorrencias.filter((o) => String(o[eqField]) !== String(body.eqVal));
+  if (table !== 'ocorrencias_terminal') {
+    res.status(403).json({ error: 'Exclusão não permitida para esta tabela.' });
+    return;
   }
+
+  mockStore.ocorrencias = mockStore.ocorrencias.filter((o) => String(o[eqField]) !== String(body.eqVal));
   res.json({ success: true });
 });
 
-supabaseProxyRouter.get('/historico', (req: Request, res: Response) => {
+supabaseProxyRouter.get('/historico', (req: AuthenticatedRequest, res: Response) => {
   const rawTable = req.query.table || 'vw_registro_caixas_detalhado';
   const rawSchema = req.query.schema;
 
   const table = normalizeIdentifier(rawTable);
   const schema = rawSchema !== undefined ? normalizeIdentifier(rawSchema) : null;
 
-  if (!table || (rawSchema !== undefined && !schema)) {
+  if (!table || !ALLOWED_TABLES.has(table) || (rawSchema !== undefined && !schema)) {
     res.status(400).json({ error: 'Identificador de schema ou tabela inválido.' });
     return;
   }
@@ -181,12 +281,17 @@ supabaseProxyRouter.get('/historico', (req: Request, res: Response) => {
   res.json(mapped);
 });
 
-supabaseProxyRouter.post('/etiquetas/update', (req: Request, res: Response) => {
+supabaseProxyRouter.post('/etiquetas/update', (req: AuthenticatedRequest, res: Response) => {
   const { id, lote, quantidade_padrao } = (req.body ?? {}) as {
     id?: string;
     lote?: string;
     quantidade_padrao?: number;
   };
+
+  if (!id || typeof id !== 'string') {
+    res.status(400).json({ error: 'ID da etiqueta obrigatório.' });
+    return;
+  }
 
   mockStore.etiquetas = mockStore.etiquetas.map((e) =>
     e.id === id
@@ -200,7 +305,7 @@ supabaseProxyRouter.post('/etiquetas/update', (req: Request, res: Response) => {
   res.json({ success: true, data: mockStore.etiquetas.find((e) => e.id === id) });
 });
 
-supabaseProxyRouter.post('/historico/insert', (req: Request, res: Response) => {
+supabaseProxyRouter.post('/historico/insert', (req: AuthenticatedRequest, res: Response) => {
   const { etiqueta_id, supervisor_email, quantidade_caixas, total_unidades, lote, codigo_scaneado } =
     (req.body ?? {}) as {
       etiqueta_id?: string;
@@ -212,9 +317,9 @@ supabaseProxyRouter.post('/historico/insert', (req: Request, res: Response) => {
     };
 
   const newItem = {
-    id: 'reg-' + Math.random().toString(36).substring(2, 11),
+    id: `reg-${crypto.randomUUID()}`,
     etiqueta_id: String(etiqueta_id || ''),
-    supervisor_email: String(supervisor_email || ''),
+    supervisor_email: String(req.authUser?.email || supervisor_email || ''),
     quantidade_caixas: Number(quantidade_caixas || 0),
     total_unidades: Number(total_unidades || 0),
     lote: String(lote || ''),
@@ -225,11 +330,11 @@ supabaseProxyRouter.post('/historico/insert', (req: Request, res: Response) => {
   res.json({ success: true, data: [newItem] });
 });
 
-supabaseProxyRouter.post('/apontamentos/insert', (req: Request, res: Response) => {
-  const body = (req.body ?? {}) as MockRecord;
-  const newItem = {
-    id: 'ap-' + Math.random().toString(36).substring(2, 11),
-    ...body,
+supabaseProxyRouter.post('/apontamentos/insert', (req: AuthenticatedRequest, res: Response) => {
+  const safeBody = pickAllowedFields(req.body, ALLOWED_FIELDS_BY_TABLE.apontamentos);
+  const newItem: MockRecord = {
+    id: `ap-${crypto.randomUUID()}`,
+    ...safeBody,
     timestamp: new Date().toISOString(),
   };
   mockStore.apontamentos.unshift(newItem);

@@ -81,9 +81,6 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <p className="mt-1.5 text-[11px] font-mono text-zinc-500">
-              Demo: <span className="text-amber-300/90">123456</span>
-            </p>
           </div>
 
           {authError && (

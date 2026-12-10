@@ -5,8 +5,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, ShieldAlert, Loader2 } from 'lucide-react';
-import { UserSession, loginHibrido, setLocalSessionUser } from '../lib/auth';
+import { Mail, Lock, ShieldAlert, Loader2 } from 'lucide-react';
+import {
+  UserSession,
+  loginHibrido,
+  setLocalSessionUser,
+  getAllowedHubOrigins,
+  generateUUID,
+  IS_DEMO_MODE,
+} from '../lib/auth';
 import type { AddToastFn } from '../types/supervisao';
 
 interface LoginScreenProps {
@@ -20,10 +27,14 @@ interface SsoMessagePayload {
   type?: string;
   email?: string;
   user?: string;
+  token?: string;
+  role?: string;
+  session?: { access_token?: string };
 }
 
 export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }: LoginScreenProps) {
-  const [email, setEmail] = useState('admin@austen.local');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,62 +51,51 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
     };
   }, []);
 
-  // --- RECEPTOR DE SSO / PORTEIRO DO AUSTEN HUB ---
+  // Receptor SSO com validação estrita de event.origin (sem wildcard '*' e sem bypass via URL query/hash)
   useEffect(() => {
     let isMounted = true;
+    const allowedOrigins = getAllowedHubOrigins();
 
     try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'REQUEST_AUTH' }, '*');
-        window.parent.postMessage('ready', '*');
+      if (window.parent && window.parent !== window && document.referrer) {
+        const parentOrigin = new URL(document.referrer).origin;
+        if (allowedOrigins.has(parentOrigin)) {
+          window.parent.postMessage({ type: 'REQUEST_AUTH' }, parentOrigin);
+        }
       }
     } catch (err) {
       console.warn('[Austen SSO] Aviso ao notificar janela pai:', err);
     }
 
-    const triggerSsoLogin = (mail: string) => {
-      setEmail(mail);
-      loginHibrido(mail)
-        .then((session) => {
-          if (!isMounted) return;
-          setLocalSessionUser(session);
-          onLoginSuccess(session);
-        })
-        .catch((err: unknown) => {
-          if (!isMounted) return;
-          const msg = err instanceof Error ? err.message : 'Falha na autenticação SSO.';
-          setError(msg);
-          if (addToast) addToast(msg, 'error');
-        });
-    };
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-
-    const ssoEmail =
-      urlParams.get('email') || urlParams.get('user') || hashParams.get('email') || hashParams.get('user');
-    const isSso =
-      urlParams.get('sso') === 'true' ||
-      urlParams.get('auto_login') === 'true' ||
-      hashParams.get('sso_active') === 'true';
-
-    if (ssoEmail && isSso) {
-      triggerSsoLogin(ssoEmail);
-    }
-
     const handleMessage = (event: MessageEvent<SsoMessagePayload | unknown>) => {
+      if (!event.origin || !allowedOrigins.has(event.origin)) return;
       if (!event.data || typeof event.data !== 'object') return;
       const data = event.data as SsoMessagePayload;
-      if (
-        data.type === 'AUSTEN_HUB_SSO' ||
-        data.type === 'AUTH_SUCCESS' ||
-        data.type === 'LOGIN_CREDENTIALS' ||
-        data.type === 'SET_SESSION'
-      ) {
-        const mail = data.email || data.user;
-        if (mail) {
-          triggerSsoLogin(mail);
-        }
+
+      if (data.type === 'AUSTEN_HUB_SSO') {
+        const mail = (data.email || data.user || '').trim().toLowerCase();
+        const token = (data.token || data.session?.access_token || '').trim();
+        if (!mail || !token) return;
+
+        // Valida o token SSO contra rota autenticada do backend antes de aceitar a sessão
+        fetch('/api/etiquetas?table=database_etiquetas', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((res) => {
+            if (!isMounted || !res.ok) return;
+            const incomingRole = String(data.role || '').toLowerCase();
+            const session: UserSession = {
+              uid: generateUUID(),
+              email: mail,
+              displayName: mail.split('@')[0].toUpperCase(),
+              role: incomingRole === 'admin' || incomingRole === 'supervisor' ? 'admin' : 'colaboradora',
+              createdAt: new Date().toISOString(),
+              token,
+            };
+            setLocalSessionUser(session);
+            onLoginSuccess(session);
+          })
+          .catch(() => {});
       }
     };
 
@@ -104,7 +104,7 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
       isMounted = false;
       window.removeEventListener('message', handleMessage);
     };
-  }, [onLoginSuccess, addToast]);
+  }, [onLoginSuccess]);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('saved_email') || localStorage.getItem('austen_saved_email');
@@ -115,13 +115,21 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setError('Informe seu e-mail corporativo.');
+      return;
+    }
+    if (!IS_DEMO_MODE && !password) {
+      setError('Informe sua senha.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
-    const cleanEmail = (email.trim() || 'admin@austen.local').toLowerCase();
-
     try {
-      const loggedUser = await loginHibrido(cleanEmail);
+      const loggedUser = await loginHibrido(cleanEmail, password);
 
       setSuccess(true);
       if (rememberMe) {
@@ -159,7 +167,6 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
 
   return (
     <div className="flex flex-col items-center w-full max-w-md px-4 font-sans">
-      {/* Centered Login Card */}
       <motion.div
         id="login-card"
         initial={{ opacity: 0, y: 15 }}
@@ -172,10 +179,8 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
               : 'bg-white border-neutral-300/90 text-black shadow-2xl shadow-neutral-300/40 ring-1 ring-[#000000]/5 hover:border-[#9d4edd]/50'
           }`}
       >
-        {/* Color accent highlights - AUSTEN ROXO (#9d4edd) */}
         <div id="card-top-accent" className="absolute top-0 left-0 right-0 h-[3px] bg-[#9d4edd]" />
 
-        {/* Space for Custom SVG Logo in card header */}
         <div
           className="flex flex-col items-center justify-center text-center relative overflow-hidden mb-6 mt-1 rounded-xl bg-neutral-950/50 py-6 border border-neutral-800/60"
           id="logo-header"
@@ -195,7 +200,6 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
           </div>
         </div>
 
-        {/* Interactive feedback states */}
         <AnimatePresence mode="wait">
           {error && (
             <motion.div
@@ -223,7 +227,6 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
           )}
         </AnimatePresence>
 
-        {/* Log In Form */}
         <form onSubmit={handleLogin} className="space-y-4" id="login-form">
           <div className="space-y-1" id="email-field-container">
             <label
@@ -242,7 +245,7 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@austen.local"
+                placeholder="usuario@empresa.com"
                 disabled={loading || success}
                 className={`block w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm transition-all duration-300 focus:outline-none focus:ring-1
                   ${
@@ -254,7 +257,38 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
             </div>
           </div>
 
-          {/* Remember me checkbox */}
+          {!IS_DEMO_MODE && (
+            <div className="space-y-1" id="password-field-container">
+              <label
+                htmlFor="password"
+                className={`text-xs font-semibold uppercase tracking-wider transition-colors duration-300 font-sans
+                  ${isDark ? 'text-neutral-400' : 'text-neutral-700'}`}
+              >
+                Senha
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-500">
+                  <Lock className="h-4 w-4" />
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  disabled={loading || success}
+                  className={`block w-full pl-10 pr-4 py-2.5 rounded-lg border text-sm transition-all duration-300 focus:outline-none focus:ring-1
+                    ${
+                      isDark
+                        ? 'bg-neutral-900 border-neutral-800 text-white placeholder-neutral-600 focus:border-[#9d4edd] focus:ring-[#9d4edd]'
+                        : 'bg-white border-neutral-300 hover:border-neutral-400 text-black placeholder-neutral-400 focus:border-[#9d4edd] focus:ring-[#9d4edd] shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] focus:shadow-none'
+                    }`}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 mt-1">
             <input
               type="checkbox"
@@ -278,7 +312,6 @@ export default function LoginScreen({ onLoginSuccess, addToast, theme = 'dark' }
             disabled={loading || success}
             className="group w-full relative flex items-center justify-center gap-3 py-3 px-5 rounded-xl font-mono text-xs sm:text-sm font-bold tracking-[0.15em] uppercase text-zinc-100 bg-[#0E121B] border border-zinc-700/80 hover:border-[#9d4edd] hover:text-white hover:bg-gradient-to-r hover:from-[#1b0d24] hover:to-[#120a1c] hover:shadow-[0_0_25px_rgba(157,78,221,0.35)] active:scale-[0.99] transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:pointer-events-none mt-2 select-none overflow-hidden"
           >
-            {/* Subtle purple indicator bar on left border */}
             <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-[#9d4edd] rounded-r group-hover:h-full transition-all duration-300" />
 
             <span className="text-center">Entrar no Sistema</span>

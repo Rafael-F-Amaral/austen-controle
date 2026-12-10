@@ -1,29 +1,45 @@
 /**
  * AUSTEN Security Utilities - OWASP Top 10 Safeguards
- * Provides strict input sanitization, safe type casting, and error masking.
+ * Provides HTML entity encoding, strict input validation, safe type casting, and error masking.
  */
 
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+  '/': '&#x2F;',
+};
+
 /**
- * Sanitizes generic string input by trimming, stripping HTML tags, scripts, and control characters.
+ * Encodes HTML special characters into safe entities (prevents XSS without bypassable regex stripping).
  */
-export function sanitizeString(input: unknown): string {
-  if (typeof input !== 'string') {
-    if (input === null || input === undefined) return '';
-    return String(input).trim();
-  }
-  return input
-    .trim()
-    .replace(/<[^>]*>?/gm, '') // Strip HTML tags
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, ''); // Strip control characters
+export function escapeHtml(input: string): string {
+  return input.replace(/[&<>"'/]/g, (ch) => HTML_ESCAPE_MAP[ch] || ch);
 }
 
 /**
- * Sanitizes QR / Barcode inputs keeping alphanumeric characters, pipe, hyphen, and underscore.
+ * Sanitizes generic string input by trimming, stripping control characters, and escaping HTML entities.
+ */
+export function sanitizeString(input: unknown): string {
+  if (input === null || input === undefined) return '';
+  const raw = typeof input === 'string' ? input : String(input);
+  // eslint-disable-next-line no-control-regex
+  const withoutControls = raw.trim().replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+  return escapeHtml(withoutControls);
+}
+
+/**
+ * Sanitizes QR / Barcode inputs keeping alphanumeric characters, pipe, hyphen, underscore, and space.
  */
 export function sanitizeQRText(input: unknown): string {
-  const cleanStr = sanitizeString(input);
-  return cleanStr.replace(/[^a-zA-Z0-9\-_|\s]/g, '').trim();
+  if (input === null || input === undefined) return '';
+  // eslint-disable-next-line no-control-regex
+  const raw = String(input).trim().replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+  // Reject any HTML/script markers before filtering allowed barcode characters
+  const stripped = raw.split('<')[0];
+  return stripped.replace(/[^a-zA-Z0-9\-_|\s]/g, '').trim();
 }
 
 /**
@@ -75,7 +91,6 @@ export function maskErrorMessage(
     return sanitizeString(rawMsg);
   }
 
-  // Log raw error internally for debugging without exposing stack trace to end users
   console.error('[Austen Security] Internal error masked from UI:', rawMsg);
   return fallbackMessage;
 }

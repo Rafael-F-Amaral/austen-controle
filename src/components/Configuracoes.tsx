@@ -12,7 +12,7 @@ import {
   Users,
   Shield,
 } from 'lucide-react';
-import { hashPassword } from '../lib/auth';
+import { generateUUID, getLocalSessionUser } from '../lib/auth';
 import {
   fetchSupervisoresConfig,
   upsertSupervisorConfig,
@@ -73,6 +73,11 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
       return;
     }
 
+    if (novaSenha.trim().length < 8) {
+      setErrorMessage('A senha de autorização deve conter no mínimo 8 caracteres.');
+      return;
+    }
+
     if (novaSenha.trim() && novaSenha !== confirmarSenha) {
       setErrorMessage('A confirmação da senha não coincide com a nova senha digitada.');
       return;
@@ -81,14 +86,32 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
     setIsSaving(true);
 
     try {
-      const chaveFinal = `senha_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const senhaHash = await hashPassword(novaSenha.trim());
+      const session = getLocalSessionUser();
+      if (!session?.token) {
+        throw new Error('Sessão autenticada obrigatória para criar credenciais.');
+      }
+
+      const hashRes = await fetch('/api/auth/hash-supervisor-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.token}`,
+        },
+        body: JSON.stringify({ password: novaSenha.trim() }),
+      });
+
+      const hashBody = (await hashRes.json().catch(() => ({}))) as { hash?: string; error?: string };
+      if (!hashRes.ok || !hashBody.hash) {
+        throw new Error(hashBody.error || 'Falha ao derivar hash seguro da senha no servidor.');
+      }
+
+      const chaveFinal = `senha_${generateUUID()}`;
 
       await upsertSupervisorConfig({
         chave: chaveFinal,
         nome_responsavel: nomeResponsavel.trim(),
         updated_at: new Date().toISOString(),
-        valor_hash: senhaHash,
+        valor_hash: hashBody.hash,
       });
 
       const msg = `Nova senha criada para "${nomeResponsavel.trim()}" com sucesso!`;
@@ -175,7 +198,7 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
                           <span>{sup.nome_responsavel || 'Supervisor Sem Nome'}</span>
                           <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/50 flex items-center gap-1">
                             <ShieldCheck className="w-2.5 h-2.5" />
-                            SHA-256 ATIVO
+                            SCRYPT ATIVO
                           </span>
                         </div>
                         <div className="text-[10px] font-mono text-zinc-500 truncate mt-0.5">
@@ -247,7 +270,7 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
             <div className="space-y-1.5">
               <label className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-[#7B2CBF]" />
-                Senha de Autorização (Qualquer tamanho)
+                Senha de Autorização (Mínimo 8 caracteres)
               </label>
               <div className="relative">
                 <input
@@ -313,25 +336,44 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
             {`-- 1. Cria a tabela de configurações/senhas no schema supervisor_prod
 CREATE TABLE IF NOT EXISTS "supervisor_prod"."configuracoes_supervisao" (
   "chave" TEXT PRIMARY KEY,
-  "valor_hash" TEXT,
-  "nome_responsavel" TEXT,
+  "valor_hash" TEXT NOT NULL,
+  "nome_responsavel" TEXT NOT NULL,
   "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 2. Habilita Row Level Security (RLS)
+-- 2. Revoga privilégios anônimos e habilita Row Level Security (RLS Fail-Closed)
+REVOKE ALL ON TABLE "supervisor_prod"."configuracoes_supervisao" FROM anon, PUBLIC;
+GRANT SELECT, INSERT, UPDATE ON TABLE "supervisor_prod"."configuracoes_supervisao" TO authenticated;
+GRANT ALL ON TABLE "supervisor_prod"."configuracoes_supervisao" TO service_role;
+
 ALTER TABLE "supervisor_prod"."configuracoes_supervisao" ENABLE ROW LEVEL SECURITY;
 
--- 3. Garante permissão para leitura e alteração
+-- 3. Política estrita: somente administradores autenticados podem ler ou gravar
 DROP POLICY IF EXISTS "Permitir tudo em configuracoes" ON "supervisor_prod"."configuracoes_supervisao";
+DROP POLICY IF EXISTS "configuracoes_supervisao_admin_only" ON "supervisor_prod"."configuracoes_supervisao";
 
-CREATE POLICY "Permitir tudo em configuracoes" 
-ON "supervisor_prod"."configuracoes_supervisao" 
-FOR ALL 
-TO public 
-USING (true) 
-WITH CHECK (true);
-
-GRANT ALL ON TABLE "supervisor_prod"."configuracoes_supervisao" TO anon, authenticated, service_role;`}
+CREATE POLICY "configuracoes_supervisao_admin_only"
+ON "supervisor_prod"."configuracoes_supervisao"
+FOR ALL
+TO authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.austen_usuarios_permissoes p
+    WHERE lower(p.email) = lower(auth.jwt() ->> 'email')
+      AND p.ativo = true
+      AND p.acesso_total = true
+  )
+)
+WITH CHECK (
+  EXISTS (
+    SELECT 1
+    FROM public.austen_usuarios_permissoes p
+    WHERE lower(p.email) = lower(auth.jwt() ->> 'email')
+      AND p.ativo = true
+      AND p.acesso_total = true
+  )
+);`}
           </pre>
         </div>
       </div>
