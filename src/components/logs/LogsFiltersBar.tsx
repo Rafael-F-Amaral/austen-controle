@@ -32,9 +32,9 @@ export function LogsFiltersBar({
   onResetFilters,
 }: LogsFiltersBarProps) {
   return (
-    <section className="bg-zinc-950/90 border border-zinc-800/90 rounded-2xl p-5 shadow-xl">
+    <section className="bg-[#EAE7DF] border border-[#D6D1C6] rounded-2xl p-5 shadow-xl">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 font-bold">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#64748B] font-bold">
           Filtros de Auditoria
         </div>
         {hasActiveFilters && (
@@ -50,14 +50,14 @@ export function LogsFiltersBar({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Data</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Data</label>
           <select
             value={filters.filterDate}
             onChange={(e) => {
               onUpdateFilter('filterDate', e.target.value);
               onUpdateFilter('filterHora', 'TODAS');
             }}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODAS">Todas as Datas ({availableDates.length})</option>
             {availableDates.map((d) => (
@@ -69,11 +69,11 @@ export function LogsFiltersBar({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Hora</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Hora</label>
           <select
             value={filters.filterHora}
             onChange={(e) => onUpdateFilter('filterHora', e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODAS">Todas as Horas ({availableHoras.length})</option>
             {availableHoras.map((h) => (
@@ -85,11 +85,11 @@ export function LogsFiltersBar({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Login</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Login</label>
           <select
             value={filters.filterLogin}
             onChange={(e) => onUpdateFilter('filterLogin', e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODOS">Todos os Logins ({availableLogins.length})</option>
             {availableLogins.map((l) => (
@@ -101,11 +101,11 @@ export function LogsFiltersBar({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Operação</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Operação</label>
           <select
             value={filters.filterOperacao}
             onChange={(e) => onUpdateFilter('filterOperacao', e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODAS">Todas as Operações ({availableOperacoes.length})</option>
             {availableOperacoes.map((op) => (
@@ -117,11 +117,11 @@ export function LogsFiltersBar({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Operadora</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Operadora</label>
           <select
             value={filters.filterOperadora}
             onChange={(e) => onUpdateFilter('filterOperadora', e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODAS">Todas as Operadoras ({availableOperadoras.length})</option>
             {availableOperadoras.map((opd) => (
@@ -133,11 +133,11 @@ export function LogsFiltersBar({
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase text-zinc-400 mb-1.5">Apontado por</label>
+          <label className="block text-[11px] font-mono uppercase text-[#64748B] mb-1.5">Apontado por</label>
           <select
             value={filters.filterApontadora}
             onChange={(e) => onUpdateFilter('filterApontadora', e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none cursor-pointer"
+            className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-[#182026] font-mono outline-none cursor-pointer"
           >
             <option value="TODAS">Todas as Apontadoras ({availableApontadoras.length})</option>
             {availableApontadoras.map((apt) => (
@@ -149,12 +149,12 @@ export function LogsFiltersBar({
         </div>
       </div>
 
-      <div className="mt-4 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+      <div className="mt-4 pt-4 border-t border-[#D6D1C6] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
         <div className="flex items-center gap-4">
           <span>
             Registros exibidos:{' '}
-            <strong className="text-white font-mono">{filteredLogsCount}</strong> de{' '}
-            <strong className="text-zinc-300 font-mono">{totalLogsCount}</strong>
+            <strong className="text-[#182026] font-mono">{filteredLogsCount}</strong> de{' '}
+            <strong className="text-[#334155] font-mono">{totalLogsCount}</strong>
           </span>
         </div>
       </div>

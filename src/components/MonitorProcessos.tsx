@@ -181,7 +181,7 @@ export default function MonitorProcessos() {
   const isPast = selectedDate !== todayStr;
 
   return (
-    <div className="flex-1 flex flex-col relative bg-zinc-950">
+    <div className="flex-1 flex flex-col relative bg-[#EAE7DF]">
       <MonitorHeaderFilters
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
@@ -195,18 +195,18 @@ export default function MonitorProcessos() {
 
       <div className="flex-1 p-6">
         {loading && sourceMachines.length === 0 ? (
-          <div className="text-center py-16 text-zinc-500 font-mono text-xs uppercase tracking-wider">
+          <div className="text-center py-16 text-[#64748B] font-mono text-xs uppercase tracking-wider">
             Carregando processos da operação...
           </div>
         ) : processedCards.length === 0 ? (
-          <div className="text-center py-16 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30 p-8 max-w-md mx-auto">
+          <div className="text-center py-16 border border-dashed border-[#D6D1C6] rounded-2xl bg-[#F7F5F0] p-8 max-w-md mx-auto">
             <Power className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
-            <h3 className="text-sm font-mono font-bold text-zinc-300 uppercase">
+            <h3 className="text-sm font-mono font-bold text-[#334155] uppercase">
               {isPast
                 ? `Nenhum registro em ${formatIsoDateBR(selectedDate)}`
                 : 'Nenhum processo ativo encontrado'}
             </h3>
-            <p className="text-xs text-zinc-500 mt-2">
+            <p className="text-xs text-[#64748B] mt-2">
               {isPast
                 ? 'Não foram encontrados apontamentos ou produções homologadas para este dia. Escolha outra data no calendário ou volte para hoje.'
                 : !showOffline
@@ -217,7 +217,7 @@ export default function MonitorProcessos() {
               <button
                 type="button"
                 onClick={() => setSelectedDate(todayStr)}
-                className="mt-4 px-3 py-1.5 bg-[#7B2CBF] hover:bg-[#9d4edd] text-white text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer"
+                className="mt-4 px-3 py-1.5 bg-[#7B2CBF] hover:bg-[#9d4edd] text-[#182026] text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer"
               >
                 Voltar para Hoje ({formatIsoDateBR(todayStr)})
               </button>

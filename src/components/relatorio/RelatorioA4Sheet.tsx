@@ -66,7 +66,7 @@ export function RelatorioA4Sheet({
         <div className="border border-neutral-300 rounded mb-3 bg-white overflow-hidden shadow-xs">
           <div className="grid grid-cols-2 gap-1 p-1.5 bg-neutral-100 border-b border-neutral-300 font-mono text-center">
             <div className="border-r border-neutral-300 pr-1">
-              <span className="text-[8px] text-neutral-600 uppercase font-bold block">Colaboradoras</span>
+              <span className="text-[8px] text-neutral-600 uppercase font-bold block">Colaboradores</span>
               <span className="text-xs font-black text-black">{totalColaboradoras}</span>
             </div>
             <div>
@@ -144,7 +144,7 @@ export function RelatorioA4Sheet({
               <thead>
                 <tr className="bg-slate-200 text-slate-800 border-b-2 border-slate-400 font-mono text-[8.5px] uppercase font-bold">
                   <th className="py-1.5 px-1.5 text-center w-6 border-r border-slate-300">#</th>
-                  <th className="py-1.5 px-2 border-r border-slate-300">Colaboradora</th>
+                  <th className="py-1.5 px-2 border-r border-slate-300">Operador</th>
                   <th className="py-1.5 px-2 border-r border-slate-300">Operação Realizada</th>
                   <th className="py-1.5 px-1 text-center border-r border-slate-300">Lote</th>
                   <th className="py-1.5 px-1 text-center border-r border-slate-300">Série</th>

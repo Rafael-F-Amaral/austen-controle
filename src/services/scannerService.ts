@@ -10,7 +10,7 @@ import type {
 
 export async function fetchOperacoesCatalogoScanner(): Promise<OperacaoCatalogoItem[]> {
   const { data } = await supabase
-    .from('operacoes_canonicas')
+    .from('austen_catalogo_operacoes')
     .select('nome, categoria, tipo_maquina')
     .eq('ativo', true);
 
@@ -24,7 +24,7 @@ export async function fetchOperacoesCatalogoScanner(): Promise<OperacaoCatalogoI
 
 export async function findSessaoHojeByCodigo(codigo: string): Promise<SessaoTrabalhoScanner | null> {
   const field = codigo.length === 6 ? 'codigo_manual_curto' : 'num_maquina';
-  const { data, error } = await supabase.from('sessoes_trabalho').select('*').eq(field, codigo);
+  const { data, error } = await supabase.from('austen_sessoes_estacao').select('*').eq(field, codigo);
   if (error || !data || data.length === 0) return null;
   const sessoesHoje = (data as SessaoTrabalhoScanner[]).filter((s) => isSessaoDeHoje(s));
   return sessoesHoje[0] ?? null;
@@ -47,9 +47,9 @@ export async function fetchTipoMaquinaDefault(codigo: string, fallback = 'CNC'):
 }
 
 export async function startNovaSessaoScanner(payload: NovoProcessoPayload): Promise<void> {
-  await supabase.from('sessoes_trabalho').delete().eq('num_maquina', payload.num_maquina);
+  await supabase.from('austen_sessoes_estacao').delete().eq('num_maquina', payload.num_maquina);
 
-  const { error } = await supabase.from('sessoes_trabalho').insert([payload]);
+  const { error } = await supabase.from('austen_sessoes_estacao').insert([payload]);
   if (error) throw error;
 }
 
@@ -61,22 +61,22 @@ export async function registerProducaoScanner(params: {
 }): Promise<void> {
   const { apontamento, sessionId, numMaquina, continuarSessao } = params;
 
-  const { error: errInsert } = await supabase.from('apontamentos_producao').insert([apontamento]);
+  const { error: errInsert } = await supabase.from('austen_registros_producao').insert([apontamento]);
   if (errInsert) throw errInsert;
 
   // AGENTS.md Database Update Lockdown: exclusão pelo ID estrito quando disponível
   if (sessionId) {
-    await supabase.from('sessoes_trabalho').delete().eq('id', sessionId);
+    await supabase.from('austen_sessoes_estacao').delete().eq('id', sessionId);
   } else {
-    await supabase.from('sessoes_trabalho').delete().eq('num_maquina', numMaquina);
+    await supabase.from('austen_sessoes_estacao').delete().eq('num_maquina', numMaquina);
   }
 
   if (continuarSessao) {
-    await supabase.from('sessoes_trabalho').insert([continuarSessao]);
+    await supabase.from('austen_sessoes_estacao').insert([continuarSessao]);
   }
 }
 
 export async function openChamadoManutencao(payload: OcorrenciaManutencaoPayload): Promise<void> {
-  const { error } = await supabase.from('ocorrencias_producao').insert([payload]);
+  const { error } = await supabase.from('austen_ocorrencias_linha').insert([payload]);
   if (error) throw error;
 }

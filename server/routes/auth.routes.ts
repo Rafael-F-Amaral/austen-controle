@@ -71,11 +71,11 @@ authRouter.post('/login', async (req: Request, res: Response) => {
       payload.user.app_metadata?.role ||
         payload.user.user_metadata?.role ||
         payload.user.user_metadata?.perfil ||
-        'colaboradora'
+        'operador'
     ).toLowerCase();
     const role = rawRole === 'admin' || rawRole === 'administrador' || rawRole === 'supervisor'
       ? 'admin'
-      : 'colaboradora';
+      : 'operador';
 
     res.json({
       token: payload.access_token,

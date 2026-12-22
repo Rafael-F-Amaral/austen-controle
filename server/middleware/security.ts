@@ -16,7 +16,6 @@ export function normalizeIdentifier(value: unknown): string | null {
 
 export function securityHeaders(_req: Request, res: Response, next: NextFunction): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   res.setHeader('X-XSS-Protection', '0');
@@ -25,11 +24,11 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
     [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
-      "style-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
+      "font-src 'self' data: https://fonts.gstatic.com",
       "connect-src 'self' https: wss: ws:",
-      "frame-ancestors 'self'",
+      "frame-ancestors 'self' http://localhost:3000 http://127.0.0.1:3000",
       "object-src 'none'",
       "base-uri 'self'",
     ].join('; ')
@@ -153,7 +152,7 @@ export async function requireAuth(
         };
         if (user?.id && user?.email) {
           const role = String(
-            user.app_metadata?.role || user.user_metadata?.role || user.user_metadata?.perfil || 'colaboradora'
+            user.app_metadata?.role || user.user_metadata?.role || user.user_metadata?.perfil || 'operador'
           ).toLowerCase();
           req.authUser = { id: user.id, email: user.email.toLowerCase(), role };
           next();

@@ -4,7 +4,7 @@ import type { LogEditRow } from '../types/audit';
 
 export async function fetchAuthorizedAuditLogs(): Promise<LogEditRow[]> {
   const { data, error } = await supabase
-    .from('log_edit')
+    .from('austen_trilha_edicoes')
     .select('*')
     .order('data', { ascending: false })
     .order('hora', { ascending: false })

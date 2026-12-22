@@ -38,7 +38,7 @@ import type {
   SessaoTrabalhoScanner,
 } from '../types/scanner';
 
-export default function ScannerCaixas() {
+export default function ColetorQrEstacao() {
   const [customAlert, setCustomAlert] = useState<ScannerAlert | null>(null);
   const showAlert = useCallback(
     (type: ScannerAlert['type'], message: string, title?: string) => {
@@ -408,14 +408,14 @@ export default function ScannerCaixas() {
   }, [listaOperadoras, operadoraSearchQuery]);
 
   return (
-    <div className="w-full min-h-screen bg-[#09090b] text-white flex flex-col relative select-none">
+    <div className="w-full min-h-screen bg-[#EFECE4] text-[#182026] flex flex-col relative select-none">
       <AnimatePresence>
         {customAlert && customAlert.show && (
           <motion.div
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-6 right-6 z-[100] max-w-md p-4 rounded-xl shadow-2xl flex items-start gap-3 border backdrop-blur-md ${
+            className={`fixed top-6 right-6 z-[100] max-w-md p-4 rounded-xl shadow-sm flex items-start gap-3 border backdrop-blur-md ${
               customAlert.type === 'success'
                 ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
                 : customAlert.type === 'warning'
@@ -432,7 +432,7 @@ export default function ScannerCaixas() {
             <div className="flex-1 text-xs leading-relaxed font-sans font-medium">{customAlert.message}</div>
             <button
               onClick={() => setCustomAlert(null)}
-              className="text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="text-[#64748B] hover:text-[#182026] transition-colors cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -440,25 +440,25 @@ export default function ScannerCaixas() {
         )}
       </AnimatePresence>
 
-      <div className="p-4 sm:p-6 border-b border-zinc-800/80 bg-[#0A0D14]/90 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-6 border-b border-[#D6D1C6] bg-[#F7F5F0] backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-wider font-sans">
+          <h1 className="text-xl sm:text-2xl font-black text-[#182026] uppercase tracking-wider font-sans">
             Scanner de Produção
           </h1>
-          <p className="text-xs text-zinc-400 font-mono mt-1 uppercase tracking-wider">Leitura de QR Code</p>
+          <p className="text-xs text-[#64748B] font-mono mt-1 uppercase tracking-wider">Leitura de QR Code</p>
         </div>
       </div>
 
       <div className="flex-1 p-4 sm:p-6 max-w-3xl mx-auto w-full flex flex-col gap-5">
-        <div className="bg-[#0e0f16] border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col relative overflow-hidden shadow-2xl">
-          <div className="flex items-center justify-between pb-3 border-b border-zinc-800/80 mb-3">
+        <div className="bg-[#F7F5F0] border border-[#D6D1C6] rounded-2xl p-4 sm:p-5 flex flex-col relative overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between pb-3 border-b border-[#D6D1C6] mb-3">
             <div className="flex items-center gap-2">
               <ScanLine size={16} className="text-[#9d4edd]" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300">QR Code</span>
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#334155]">QR Code</span>
             </div>
           </div>
 
-          <div className="relative w-full aspect-video max-h-[340px] bg-black rounded-xl overflow-hidden border border-zinc-800 flex items-center justify-center shadow-inner">
+          <div className="relative w-full aspect-video max-h-[340px] bg-[#EAE7DF] rounded-xl overflow-hidden border border-[#D6D1C6] flex items-center justify-center shadow-inner">
             <div id={readerId} className="w-full h-full object-cover" />
 
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
@@ -472,12 +472,12 @@ export default function ScannerCaixas() {
             </div>
 
             {permissaoNegada && (
-              <div className="absolute inset-0 bg-black/92 p-6 flex flex-col items-center justify-center text-center">
+              <div className="absolute inset-0 bg-[#EAE7DF]/92 p-6 flex flex-col items-center justify-center text-center">
                 <AlertCircle className="w-10 h-10 text-rose-500 mb-2" />
                 <h4 className="text-sm font-bold text-rose-400 font-mono uppercase tracking-wider">
                   Acesso à câmera indisponível
                 </h4>
-                <p className="text-xs text-zinc-400 mt-1 max-w-xs font-mono">
+                <p className="text-xs text-[#64748B] mt-1 max-w-xs font-mono">
                   Utilize o campo abaixo para buscar a máquina ou lote diretamente.
                 </p>
               </div>
@@ -485,9 +485,9 @@ export default function ScannerCaixas() {
           </div>
         </div>
 
-        <div className="bg-[#0e0f16] border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+        <div className="bg-[#F7F5F0] border border-[#D6D1C6] rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
           <div>
-            <span className="text-xs font-mono font-bold text-zinc-300 uppercase tracking-wider block">
+            <span className="text-xs font-mono font-bold text-[#334155] uppercase tracking-wider block">
               Digitar Código da Máquina
             </span>
           </div>
@@ -506,12 +506,12 @@ export default function ScannerCaixas() {
               value={manualCodeInput}
               onChange={(e) => setManualCodeInput(e.target.value.toUpperCase())}
               placeholder="Digite o número da máquina (ex: MQ-01)"
-              className="flex-1 bg-[#12141f] border border-zinc-800 focus:border-[#7B2CBF] rounded-xl px-4 py-2.5 text-sm font-mono text-white placeholder-zinc-500 outline-none uppercase font-bold tracking-wider transition-colors shadow-inner"
+              className="flex-1 bg-[#F7F5F0] border border-[#D6D1C6] focus:border-[#7B2CBF] rounded-xl px-4 py-2.5 text-sm font-mono text-[#182026] placeholder-zinc-500 outline-none uppercase font-bold tracking-wider transition-colors shadow-inner"
             />
             <button
               type="submit"
               disabled={!manualCodeInput.trim() || isSearchingSessao}
-              className="px-6 py-2.5 bg-[#7B2CBF] hover:bg-[#9d4edd] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-purple-950/40"
+              className="px-6 py-2.5 bg-[#7B2CBF] hover:bg-[#9d4edd] disabled:opacity-40 disabled:cursor-not-allowed text-[#182026] text-xs font-mono font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-purple-950/40"
             >
               {isSearchingSessao ? (
                 <>

@@ -6,7 +6,7 @@ import {
   extractApprovedDatesFromRows,
   flattenReportProcessos,
 } from '../domain/boletimRules';
-import type { ColaboradoraRelatorio, ProcessoItem } from '../types/relatorio';
+import type { OperadorRelatorio, ProcessoItem } from '../types/relatorio';
 
 const makeProc = (overrides: Partial<ProcessoItem>): ProcessoItem => ({
   id: '1',
@@ -40,7 +40,7 @@ describe('boletimRules', () => {
   });
 
   it('filters strictly to approved processes when approval mode is not TEMPO_REAL', () => {
-    const data: ColaboradoraRelatorio[] = [
+    const data: OperadorRelatorio[] = [
       {
         nome: 'PATRÍCIA VIANA',
         status: 'PARCIAL',
@@ -63,7 +63,7 @@ describe('boletimRules', () => {
   });
 
   it('aggregates rows by operation in somado mode and preserves rows in apontamento mode', () => {
-    const data: ColaboradoraRelatorio[] = [
+    const data: OperadorRelatorio[] = [
       {
         nome: 'RICARDO NOGUEIRA',
         status: 'HOMOLOGADO',
@@ -88,7 +88,7 @@ describe('boletimRules', () => {
   });
 
   it('matches all 8 monitored key operations accurately without cross-line leakage', () => {
-    const colab: ColaboradoraRelatorio = {
+    const colab: OperadorRelatorio = {
       nome: 'SIMONE BARRETO',
       status: 'HOMOLOGADO',
       totalConforme: 800,

@@ -1,0 +1,196 @@
+/* ============================================================================
+ * AUSTEN EDITORIAL STONE — Warm Stone Canvas + Deep Petrol Structural Anchor
+ * 100% original (neither blinding clinical white nor Atlas pitch-black neon)
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --austen-canvas: #EAE7DF;
+  --austen-canvas-subtle: #E1DDD3;
+  --austen-surface: #F7F5F0;
+  --austen-surface-solid: #F7F5F0;
+  --austen-surface-elevated: #FCFBF8;
+  --austen-rail: #16202A;
+  --austen-rail-surface: #1F2C38;
+  --austen-rail-border: rgba(255, 255, 255, 0.09);
+  --austen-rail-ink: #F3F4F6;
+  --austen-rail-muted: #9BA8B5;
+
+  --austen-ink: #182026;
+  --austen-ink-muted: #4A5560;
+  --austen-ink-subtle: #6E7A85;
+  --austen-hairline: #D6D1C6;
+  --austen-hairline-strong: #C2BCB0;
+
+  --austen-accent: #C84B31;
+  --austen-accent-ink: #FFFFFF;
+  --austen-accent-soft: rgba(200, 75, 49, 0.11);
+  --austen-accent-border: rgba(200, 75, 49, 0.3);
+
+  --austen-ok: #1F7A5A;
+  --austen-warn: #B4690E;
+  --austen-danger: #B83232;
+  --austen-info: #2563A8;
+
+  --austen-shadow-card:
+    0 1px 2px rgba(22, 32, 42, 0.05),
+    0 6px 18px -10px rgba(22, 32, 42, 0.1);
+  --austen-shadow-float:
+    0 12px 32px -10px rgba(22, 32, 42, 0.24),
+    0 2px 8px rgba(22, 32, 42, 0.08);
+
+  --austen-font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --austen-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --austen-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* 9 Sophisticated Earth/Mineral Accents (zero neon, zero Atlas hues) */
+:root[data-austen-module="hub"]        { --austen-accent: #C84B31; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(200, 75, 49, 0.12);  --austen-accent-border: rgba(200, 75, 49, 0.32); }
+:root[data-austen-module="apontamento"]{ --austen-accent: #3F6A2E; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(63, 106, 46, 0.12);  --austen-accent-border: rgba(63, 106, 46, 0.32); }
+:root[data-austen-module="analise"]    { --austen-accent: #B4690E; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(180, 105, 14, 0.12); --austen-accent-border: rgba(180, 105, 14, 0.32); }
+:root[data-austen-module="senhas"]     { --austen-accent: #24578A; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(36, 87, 138, 0.12);  --austen-accent-border: rgba(36, 87, 138, 0.32); }
+:root[data-austen-module="rh"]         { --austen-accent: #9E3B63; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(158, 59, 99, 0.12);  --austen-accent-border: rgba(158, 59, 99, 0.32); }
+:root[data-austen-module="supervisao"] { --austen-accent: #1C6E68; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(28, 110, 104, 0.12); --austen-accent-border: rgba(28, 110, 104, 0.32); }
+:root[data-austen-module="logs"]       { --austen-accent: #2A628F; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(42, 98, 143, 0.12);  --austen-accent-border: rgba(42, 98, 143, 0.32); }
+:root[data-austen-module="bottle"]     { --austen-accent: #1F7A5A; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(31, 122, 90, 0.12);  --austen-accent-border: rgba(31, 122, 90, 0.32); }
+:root[data-austen-module="externo"]    { --austen-accent: #474A8A; --austen-accent-ink: #FFFFFF; --austen-accent-soft: rgba(71, 74, 138, 0.12);  --austen-accent-border: rgba(71, 74, 138, 0.32); }
+
+html {
+  font-family: var(--austen-font-sans);
+  background-color: var(--austen-canvas);
+  color: var(--austen-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--austen-canvas);
+  color: var(--austen-ink);
+}
+
+.austen-display {
+  font-family: var(--austen-font-display);
+  letter-spacing: -0.025em;
+}
+
+.austen-rail-shell {
+  background: linear-gradient(180deg, #16202A 0%, #111921 100%);
+  color: var(--austen-rail-ink);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.austen-topbar {
+  background: #16202A;
+  color: #F3F4F6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.austen-subbar {
+  background: #E2DED4;
+  border-bottom: 1px solid var(--austen-hairline-strong);
+}
+
+.austen-card,
+.austen-bento {
+  background: var(--austen-surface);
+  border: 1px solid var(--austen-hairline);
+  border-radius: 12px;
+  box-shadow: var(--austen-shadow-card);
+}
+
+.austen-popover {
+  background: #FAF9F5;
+  border: 1px solid var(--austen-hairline-strong);
+  border-radius: 12px;
+  box-shadow: var(--austen-shadow-float);
+}
+
+.austen-btn-primary {
+  background-color: var(--austen-accent);
+  color: var(--austen-accent-ink);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(22, 32, 42, 0.14);
+  transition: filter 150ms ease, transform 140ms ease;
+}
+
+.austen-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.austen-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.austen-input {
+  background: #FCFBF8;
+  border: 1px solid var(--austen-hairline-strong);
+  color: var(--austen-ink);
+  border-radius: 9px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.austen-input::placeholder {
+  color: #8A939C;
+}
+
+.austen-input:focus-visible {
+  outline: none;
+  border-color: var(--austen-accent);
+  box-shadow: 0 0 0 3px var(--austen-accent-soft);
+}
+
+.austen-login-brand-panel {
+  background:
+    radial-gradient(ellipse 85% 60% at 15% 10%, color-mix(in srgb, var(--austen-accent) 28%, transparent), transparent 62%),
+    linear-gradient(155deg, #16202A 0%, #0F171F 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.austen-login-brand-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.austen-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.austen-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #B8B2A5 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #B8B2A5;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

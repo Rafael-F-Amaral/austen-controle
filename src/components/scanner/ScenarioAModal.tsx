@@ -68,14 +68,14 @@ export function ScenarioAModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#F7F5F0] backdrop-blur-sm overflow-y-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            className="w-full max-w-xl bg-[#18181b] border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl flex flex-col gap-4 my-8 relative"
+            className="w-full max-w-xl bg-[#F7F5F0] border border-[#D6D1C6] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-4 my-8 relative"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+            <div className="flex items-center justify-between pb-3 border-b border-[#D6D1C6]">
               <div className="flex items-center gap-2">
                 <span className="p-2 bg-purple-950/60 border border-purple-800/50 rounded-xl text-purple-400">
                   <Cpu size={20} />
@@ -84,14 +84,14 @@ export function ScenarioAModal({
                   <span className="text-[10px] font-mono uppercase tracking-widest text-[#a855f7] font-bold block">
                     NOVO PROCESSO • TERMINAL
                   </span>
-                  <h3 className="text-lg font-black font-sans uppercase text-white">
+                  <h3 className="text-lg font-black font-sans uppercase text-[#182026]">
                     Máquina {formMaquina}
                   </h3>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="p-1.5 text-[#64748B] hover:text-[#182026] rounded-lg hover:bg-[#E5E1D8] transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -99,7 +99,7 @@ export function ScenarioAModal({
 
             <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-1">
               <div className="relative">
-                <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                   Operadora *
                 </label>
                 <input
@@ -108,14 +108,14 @@ export function ScenarioAModal({
                   onChange={(e) => onChangeOperadoraQuery(e.target.value.toUpperCase())}
                   onFocus={() => onSetShowOperadoraDropdown(true)}
                   placeholder="Digite ou selecione o operador(a)"
-                  className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none uppercase font-bold"
+                  className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#182026] outline-none uppercase font-bold"
                 />
                 {showOperadoraDropdown && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => onSetShowOperadoraDropdown(false)} />
-                    <div className="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl z-20 p-1.5 space-y-1">
+                    <div className="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-[#F7F5F0] border border-[#D6D1C6] rounded-xl shadow-sm z-20 p-1.5 space-y-1">
                       {operadorasFiltradas.length === 0 ? (
-                        <div className="p-2 text-center text-xs font-mono text-zinc-500">
+                        <div className="p-2 text-center text-xs font-mono text-[#64748B]">
                           Nenhuma operadora encontrada
                         </div>
                       ) : (
@@ -124,7 +124,7 @@ export function ScenarioAModal({
                             key={op}
                             onClick={() => onSelectOperadora(op)}
                             className={`p-2 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
-                              formOperadora === op ? 'bg-[#7B2CBF] text-white' : 'hover:bg-zinc-800 text-zinc-300'
+                              formOperadora === op ? 'bg-[#7B2CBF] text-[#182026]' : 'hover:bg-[#E5E1D8] text-[#334155]'
                             }`}
                           >
                             {op}
@@ -137,7 +137,7 @@ export function ScenarioAModal({
               </div>
 
               <div className="relative">
-                <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                   Operação / Processo *
                 </label>
                 <input
@@ -146,14 +146,14 @@ export function ScenarioAModal({
                   onChange={(e) => onChangeOperacaoQuery(e.target.value.toUpperCase())}
                   onFocus={() => onSetShowOperacaoDropdown(true)}
                   placeholder="Digite ou selecione a operação"
-                  className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none uppercase font-bold"
+                  className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#182026] outline-none uppercase font-bold"
                 />
                 {showOperacaoDropdown && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => onSetShowOperacaoDropdown(false)} />
-                    <div className="absolute top-full left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl z-20 p-1.5 space-y-1">
+                    <div className="absolute top-full left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-[#F7F5F0] border border-[#D6D1C6] rounded-xl shadow-sm z-20 p-1.5 space-y-1">
                       {operacoesFiltradas.length === 0 ? (
-                        <div className="p-2 text-center text-xs font-mono text-zinc-500">
+                        <div className="p-2 text-center text-xs font-mono text-[#64748B]">
                           Nenhuma operação encontrada
                         </div>
                       ) : (
@@ -163,12 +163,12 @@ export function ScenarioAModal({
                             onClick={() => onSelectOperacao(item)}
                             className={`p-2 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors flex items-center justify-between ${
                               formOperacao === item.operacao_nome
-                                ? 'bg-[#7B2CBF] text-white'
-                                : 'hover:bg-zinc-800 text-zinc-300'
+                                ? 'bg-[#7B2CBF] text-[#182026]'
+                                : 'hover:bg-[#E5E1D8] text-[#334155]'
                             }`}
                           >
                             <span>{item.operacao_nome}</span>
-                            <span className="text-[10px] text-zinc-500 uppercase px-1.5 py-0.5 rounded bg-zinc-950">
+                            <span className="text-[10px] text-[#64748B] uppercase px-1.5 py-0.5 rounded bg-[#EAE7DF]">
                               {item.categoria_nome}
                             </span>
                           </div>
@@ -181,7 +181,7 @@ export function ScenarioAModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                     Lote *
                   </label>
                   <input
@@ -189,18 +189,18 @@ export function ScenarioAModal({
                     value={formLote}
                     onChange={(e) => onChangeLote(e.target.value.toUpperCase())}
                     placeholder="Ex: 5040, 102"
-                    className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none uppercase font-bold"
+                    className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#182026] outline-none uppercase font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                     Tipo de Máquina
                   </label>
                   <select
                     value={formTipoMaquina}
                     onChange={(e) => onChangeTipoMaquina(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3 py-2.5 text-xs font-mono text-white outline-none uppercase font-bold"
+                    className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3 py-2.5 text-xs font-mono text-[#182026] outline-none uppercase font-bold"
                   >
                     <option value="CNC">CNC</option>
                     <option value="Prensa">Prensa</option>
@@ -215,7 +215,7 @@ export function ScenarioAModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                     Série de Produção
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -226,8 +226,8 @@ export function ScenarioAModal({
                         onClick={() => onChangeLado(ld)}
                         className={`py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all cursor-pointer border ${
                           formLado === ld
-                            ? 'bg-[#7B2CBF] text-white border-[#9d4edd]'
-                            : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'
+                            ? 'bg-[#7B2CBF] text-[#182026] border-[#9d4edd]'
+                            : 'bg-[#F7F5F0] text-[#64748B] border-[#C2BCB0] hover:text-[#182026]'
                         }`}
                       >
                         {ld}
@@ -237,20 +237,20 @@ export function ScenarioAModal({
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                  <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                     Horário de Início
                   </label>
                   <input
                     type="time"
                     value={formHoraInicio}
                     onChange={(e) => onChangeHoraInicio(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none font-bold"
+                    className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3.5 py-2 text-xs font-mono text-[#182026] outline-none font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-mono font-bold text-zinc-400 uppercase tracking-wider block mb-1">
+                <label className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block mb-1">
                   Observação (Opcional)
                 </label>
                 <input
@@ -259,16 +259,16 @@ export function ScenarioAModal({
                   onChange={(e) => onChangeObservacao(e.target.value)}
                   placeholder="Alguma observação relevante..."
                   maxLength={150}
-                  className="w-full bg-zinc-900 border border-zinc-700 focus:border-[#7B2CBF] rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none"
+                  className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-[#7B2CBF] rounded-xl px-3.5 py-2 text-xs font-mono text-[#182026] outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D6D1C6]">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-xs font-mono font-bold uppercase transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#C2BCB0] text-[#334155] hover:bg-[#E5E1D8] text-xs font-mono font-bold uppercase transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -276,7 +276,7 @@ export function ScenarioAModal({
                 type="button"
                 disabled={isSaving}
                 onClick={onSave}
-                className="px-5 py-2.5 rounded-xl bg-[#7B2CBF] hover:bg-[#9d4edd] disabled:opacity-40 text-white text-xs font-mono font-black uppercase transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-purple-950/40"
+                className="px-5 py-2.5 rounded-xl bg-[#7B2CBF] hover:bg-[#9d4edd] disabled:opacity-40 text-[#182026] text-xs font-mono font-black uppercase transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-purple-950/40"
               >
                 {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                 <span>Iniciar Processo</span>

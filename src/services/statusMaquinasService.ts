@@ -9,10 +9,10 @@ export async function fetchStatusMaquinasData(): Promise<{
 }> {
   const todayIso = new Date().toISOString().split('T')[0];
   const [resMaqResult, resCfgResult, resSessResult, resPausasResult] = await Promise.allSettled([
-    supabase.from('vw_status_maquinas_tempo_real').select('*'),
+    supabase.from('austen_vw_status_estacoes').select('*'),
     supabase.from('maquinas').select('*'),
-    supabase.from('sessoes_trabalho').select('*').eq('data', todayIso),
-    supabase.from('cronograma_pausas').select('*'),
+    supabase.from('austen_sessoes_estacao').select('*').eq('data', todayIso),
+    supabase.from('austen_grade_pausas').select('*'),
   ]);
 
   const maqData: RawMachineRow[] =

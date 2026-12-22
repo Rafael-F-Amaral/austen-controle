@@ -212,7 +212,7 @@ export interface PersonDailyWorkTimeResult {
 }
 
 /**
- * Calcula o tempo diário total unificado de trabalho de uma colaboradora:
+ * Calcula o tempo diário total unificado de trabalho de uma operador:
  * 1. Conecta os horários (se uma sessão não tiver término, usa o início da próxima operação).
  * 2. Faz a União de Intervalos (Interval Union) para não contar o mesmo minuto duas vezes caso haja apontamentos simultâneos ou sessões esquecidas.
  * 3. Desconta as pausas oficiais (café manhã, almoço, café tarde).
@@ -325,7 +325,7 @@ export function calculatePersonDailyWorkTime(params: {
   const rawSumSeconds = totalNetSeconds;
 
   // 4. Trava estrita de jornada de fábrica (8h47 = 8.78 horas decimais)
-  // Sem hora extra autorizada, a colaboradora não pode ultrapassar 8h47
+  // Sem hora extra autorizada, a operador não pode ultrapassar 8h47
   if (!hasOvertime && totalNetSeconds > JORNADA_PADRAO_MAX_SEC) {
     totalNetSeconds = JORNADA_PADRAO_MAX_SEC;
   }

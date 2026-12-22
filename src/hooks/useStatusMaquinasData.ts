@@ -84,7 +84,7 @@ export function useStatusMaquinasData() {
 
     const channel = supabase
       .channel('status_maquinas_realtime_definitive')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessoes_trabalho' }, triggerDebouncedReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_sessoes_estacao' }, triggerDebouncedReload)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maquinas' }, triggerDebouncedReload)
       .subscribe();
 

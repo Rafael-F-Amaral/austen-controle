@@ -212,7 +212,7 @@ export async function refreshOperacoesCanonicas(): Promise<void> {
   isFetching = true;
   try {
     const { data, error } = await supabase
-      .from('operacoes_canonicas')
+      .from('austen_catalogo_operacoes')
       .select('nome, operacao_nome, categoria, categoria_nome, tipo_maquina, linha');
 
     if (!error && data && data.length > 0) {

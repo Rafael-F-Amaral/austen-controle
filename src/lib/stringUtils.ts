@@ -1,3 +1,4 @@
+// Austen Controle — String normalization utilities
 /**
  * Utilitários para normalização e busca de strings insensíveis a acentos e caixa alta/baixa.
  */

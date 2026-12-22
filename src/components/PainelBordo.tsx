@@ -5,20 +5,21 @@ export default function PainelBordo() {
   const { machines } = useRealtime();
 
   return (
-    <div className="flex-1 p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8" id="painel-bordo-view">
-      {/* HEADER DA PÁGINA */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-900/50">
-        <div>
-          <h2 className="font-sans text-xl font-black uppercase tracking-widest text-[#7B2CBF]">
-            Painel Geral
-          </h2>
-          <p className="text-zinc-500 text-xs font-sans uppercase tracking-widest mt-1">
-            Controle em Tempo Real
+    <div
+      className="flex-1 p-4 md:p-6 lg:p-8 flex flex-col gap-6 bg-[#EAE7DF] text-[#182026]"
+      id="painel-bordo-view"
+    >
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#D6D1C6]">
+        <div className="min-w-0">
+          <h1 className="austen-display text-2xl md:text-3xl font-semibold text-[#182026] leading-tight">
+            Torre de Controle
+          </h1>
+          <p className="text-sm text-[#4A5560] mt-1">
+            Acompanhamento ao vivo das estações de montagem e volume produzido no turno.
           </p>
         </div>
-      </div>
+      </header>
 
-      {/* CENTRAL AREA: FULL WIDTH STATUS DE MÁQUINAS EXCEL LIST */}
       <StatusMaquinas machines={machines} />
     </div>
   );

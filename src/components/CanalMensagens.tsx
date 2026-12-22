@@ -32,7 +32,7 @@ interface Props {
   defaultSenderName?: string;
 }
 
-export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Props) {
+export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props) {
   const [remetente, setRemetente] = useState(defaultSenderName);
   const [destinatario, setDestinatario] = useState<string>('TODAS');
   const [mensagem, setMensagem] = useState('');
@@ -68,7 +68,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
   const carregarLogadas = useCallback(async () => {
     try {
       const { data, error } = await supabase
-        .from('presenca_apontamento')
+        .from('austen_presenca_turno')
         .select('*')
         .order('ultimo_sinal', { ascending: false });
 
@@ -166,7 +166,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
 
     const channel = supabase
       .channel('presenca_apontamento_watch_sup')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'presenca_apontamento' }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_presenca_turno' }, () => {
         void carregarLogadas();
       })
       .subscribe();
@@ -259,7 +259,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
         mensagem: mensagem.trim(),
       };
 
-      const { data, error } = await supabase.from('mensagens_apontamento').insert([novaMsg]).select().single();
+      const { data, error } = await supabase.from('austen_mensagens_chao').insert([novaMsg]).select().single();
 
       if (error) throw error;
 
@@ -283,7 +283,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
           }
         });
       } catch (bcErr) {
-        console.warn('[MensagensSecretas] Aviso no broadcast instantâneo:', bcErr);
+        console.warn('[CanalMensagens] Aviso no broadcast instantâneo:', bcErr);
       }
 
       if (!isMountedRef.current) return;
@@ -311,19 +311,19 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] text-zinc-100 flex items-center justify-center p-4 font-mono">
-      <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-6 shadow-2xl space-y-6">
+    <div className="min-h-screen w-full bg-[#EFECE4] text-[#182026] flex items-center justify-center p-4 font-mono">
+      <div className="w-full max-w-lg bg-[#EAE7DF] border border-[#D6D1C6] rounded-2xl p-6 shadow-sm space-y-6">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+        <div className="flex items-center justify-between border-b border-[#D6D1C6] pb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
               <MessageSquare size={20} />
             </div>
             <div>
-              <h1 className="text-base font-black uppercase tracking-wider text-white">
+              <h1 className="text-base font-black uppercase tracking-wider text-[#182026]">
                 Mensagens • Apontamento
               </h1>
-              <p className="text-[11px] text-zinc-400">Envio direto na tela das apontadoras logadas</p>
+              <p className="text-[11px] text-[#64748B]">Envio direto na tela das apontadoras logadas</p>
             </div>
           </div>
 
@@ -331,7 +331,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
             <button
               type="button"
               onClick={onBack}
-              className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-[#D6D1C6] text-xs text-[#334155] flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft size={14} />
               Voltar
@@ -342,7 +342,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
         <form onSubmit={handleEnviar} className="space-y-5">
           {/* 1. Nome de quem vai enviar */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 block">
+            <label className="text-xs font-bold uppercase tracking-wider text-[#334155] block">
               Seu Nome (Remetente)
             </label>
             <input
@@ -350,21 +350,21 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
               placeholder="Ex: Supervisor / Diretoria..."
               value={remetente}
               onChange={(e) => setRemetente(e.target.value)}
-              className="w-full h-11 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+              className="w-full h-11 bg-[#F7F5F0] border border-[#C2BCB0] rounded-xl px-3.5 text-sm text-[#182026] placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
             />
           </div>
 
           {/* 2. Sessão para escolher para quem vai enviar */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#334155]">
                 Para quem enviar ({logadas.filter((l) => l.onlineAgora).length} online agora • {logadas.length}{' '}
                 cadastradas)
               </label>
               <button
                 type="button"
                 onClick={() => void carregarLogadas()}
-                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-[#64748B] hover:text-[#182026] flex items-center gap-1 cursor-pointer"
                 title="Atualizar lista de apontadoras"
               >
                 <RefreshCw size={12} />
@@ -379,14 +379,14 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
                 onClick={() => setDestinatario('TODAS')}
                 className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                   destinatario === 'TODAS'
-                    ? 'bg-emerald-950/70 border-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                    : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                    ? 'bg-emerald-950/70 border-emerald-500 text-[#182026] shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                    : 'bg-[#F7F5F0] border-[#D6D1C6] text-[#334155] hover:border-[#C2BCB0]'
                 }`}
               >
-                <Users size={16} className={destinatario === 'TODAS' ? 'text-emerald-400' : 'text-zinc-400'} />
+                <Users size={16} className={destinatario === 'TODAS' ? 'text-emerald-400' : 'text-[#64748B]'} />
                 <div className="min-w-0">
                   <div className="text-xs font-black uppercase truncate">Todas as Logadas</div>
-                  <div className="text-[10px] text-zinc-400">Envia para todos os terminais</div>
+                  <div className="text-[10px] text-[#64748B]">Envia para todos os terminais</div>
                 </div>
               </button>
 
@@ -402,12 +402,12 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
                     onClick={() => setDestinatario(ap.apontadora_nome)}
                     className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-emerald-950/70 border-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                        : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                        ? 'bg-emerald-950/70 border-emerald-500 text-[#182026] shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                        : 'bg-[#F7F5F0] border-[#D6D1C6] text-[#334155] hover:border-[#C2BCB0]'
                     }`}
                   >
                     <div className="relative shrink-0">
-                      <User size={16} className={isSelected ? 'text-emerald-400' : 'text-zinc-400'} />
+                      <User size={16} className={isSelected ? 'text-emerald-400' : 'text-[#64748B]'} />
                       <span
                         className={`w-2 h-2 rounded-full absolute -top-0.5 -right-0.5 ring-2 ring-zinc-950 ${
                           ap.onlineAgora
@@ -421,7 +421,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-black uppercase truncate">{ap.apontadora_nome}</div>
                       <div
-                        className={`text-[10px] truncate ${ap.onlineAgora ? 'text-emerald-400 font-bold' : 'text-zinc-400'}`}
+                        className={`text-[10px] truncate ${ap.onlineAgora ? 'text-emerald-400 font-bold' : 'text-[#64748B]'}`}
                       >
                         {ap.tempoTexto || 'Disponível'}
                       </div>
@@ -432,7 +432,7 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
             </div>
 
             {logadas.length === 0 && (
-              <p className="text-[11px] text-zinc-500 bg-zinc-900/50 border border-zinc-800/80 rounded-lg px-3 py-2">
+              <p className="text-[11px] text-[#64748B] bg-[#F7F5F0] border border-[#D6D1C6] rounded-lg px-3 py-2">
                 Nenhuma apontadora com sinal ativo nos últimos minutos. Você ainda pode enviar para{' '}
                 <strong>Todas as Logadas</strong>.
               </p>
@@ -441,13 +441,13 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
 
           {/* 3. Campo de mensagem */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 block">Mensagem</label>
+            <label className="text-xs font-bold uppercase tracking-wider text-[#334155] block">Mensagem</label>
             <textarea
               rows={4}
               placeholder="Digite a mensagem que aparecerá no meio da tela..."
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-sans resize-none"
+              className="w-full bg-[#F7F5F0] border border-[#C2BCB0] rounded-xl p-3.5 text-sm text-[#182026] placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-sans resize-none"
             />
           </div>
 
@@ -477,15 +477,15 @@ export default function MensagensSecretas({ onBack, defaultSenderName = '' }: Pr
         </form>
 
         {/* Atualizar aplicativos em produção */}
-        <div className="border-t border-zinc-800 pt-4 space-y-2">
-          <p className="text-[11px] text-zinc-400">
+        <div className="border-t border-[#D6D1C6] pt-4 space-y-2">
+          <p className="text-[11px] text-[#64748B]">
             Força o recarregamento do app nas apontadoras logadas para pegar a versão mais recente.
           </p>
           <button
             type="button"
             onClick={handleAtualizarApps}
             disabled={atualizando}
-            className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 border border-amber-500/50 text-amber-300 disabled:opacity-50 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-11 bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-amber-500/50 text-amber-300 disabled:opacity-50 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <RefreshCw size={14} className={atualizando ? 'animate-spin' : ''} />
             {atualizando ? 'Enviando...' : 'Atualizar apps em produção'}

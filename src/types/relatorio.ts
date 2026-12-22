@@ -32,7 +32,7 @@ export interface ProcessoItem {
   aprovado_analise?: boolean;
 }
 
-export interface ColaboradoraRelatorio {
+export interface OperadorRelatorio {
   nome: string;
   status: 'HOMOLOGADO' | 'PARCIAL' | 'PENDENTE';
   processos: ProcessoItem[];

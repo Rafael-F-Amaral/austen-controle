@@ -20,11 +20,11 @@ export function PaginationBar({
   if (totalItems === 0) return null;
 
   return (
-    <div className="bg-[#12141c] border-t border-zinc-800 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono select-none">
-      <span className="text-zinc-400 text-[11px]">
-        Mostrando <span className="text-white font-bold">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-        <span className="text-white font-bold">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
-        <span className="text-purple-300 font-bold">{totalItems}</span> {itemLabel}
+    <div className="bg-[#FCFBF8] border-t border-[#D6D1C6] px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs select-none">
+      <span className="text-[#4A5560] tabular-nums">
+        Exibindo <span className="text-[#182026] font-semibold">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
+        <span className="text-[#182026] font-semibold">{Math.min(currentPage * itemsPerPage, totalItems)}</span> de{' '}
+        <span className="text-[#1C6E68] font-semibold">{totalItems}</span> {itemLabel}
       </span>
 
       <div className="flex items-center gap-1.5">
@@ -32,9 +32,9 @@ export function PaginationBar({
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
-          className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
+          className="px-2.5 py-1.5 rounded-md bg-[#F7F5F0] border border-[#D6D1C6] text-[#182026] hover:bg-[#E1DDD3] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-[color,background-color,border-color] cursor-pointer text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C6E68]"
         >
-          <ChevronLeft size={13} />
+          <ChevronLeft size={14} />
           <span>Anterior</span>
         </button>
 
@@ -44,10 +44,11 @@ export function PaginationBar({
               key={page}
               type="button"
               onClick={() => onPageChange(page)}
-              className={`w-7 h-7 rounded text-[11px] font-bold flex items-center justify-center transition-all cursor-pointer ${
+              aria-current={currentPage === page ? 'page' : undefined}
+              className={`w-7 h-7 rounded-md text-xs font-semibold tabular-nums flex items-center justify-center transition-[color,background-color,border-color] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C6E68] ${
                 currentPage === page
-                  ? 'bg-[#7B2CBF] text-white shadow-md shadow-purple-950/60 border border-purple-400'
-                  : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800'
+                  ? 'bg-[#16202A] text-[#F3F4F6] border border-[#16202A]'
+                  : 'bg-[#F7F5F0] border border-[#D6D1C6] text-[#4A5560] hover:text-[#182026] hover:bg-[#E1DDD3]'
               }`}
             >
               {page}
@@ -59,10 +60,10 @@ export function PaginationBar({
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage === totalPages}
-          className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
+          className="px-2.5 py-1.5 rounded-md bg-[#F7F5F0] border border-[#D6D1C6] text-[#182026] hover:bg-[#E1DDD3] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-[color,background-color,border-color] cursor-pointer text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C6E68]"
         >
           <span>Próxima</span>
-          <ChevronRight size={13} />
+          <ChevronRight size={14} />
         </button>
       </div>
     </div>

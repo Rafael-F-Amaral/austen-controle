@@ -10,7 +10,7 @@ import {
 } from '../domain/boletimRules';
 import { fetchBoletimApprovedDates, fetchBoletimReportData } from '../services/relatorioService';
 import type {
-  ColaboradoraRelatorio,
+  OperadorRelatorio,
   DisplayMode,
   LinhaGrupoFiltro,
   PeriodoFiltro,
@@ -46,7 +46,7 @@ export default function RelatorioProducaoSandbox({
   const showSignatures = true;
   const supervisorName = '';
 
-  const [reportData, setReportData] = useState<ColaboradoraRelatorio[]>([]);
+  const [reportData, setReportData] = useState<OperadorRelatorio[]>([]);
   const [filterPeriodoType, setFilterPeriodoType] = useState<PeriodoFiltro>('DATA');
   const [reportDate, setReportDate] = useState<string>(getLocalTodayStr);
   const [emissionTime] = useState<string>(() => {
@@ -343,10 +343,10 @@ export default function RelatorioProducaoSandbox({
 
   const mainContent = (
     <div
-      className={`w-full text-zinc-100 space-y-6 ${
+      className={`w-full text-[#182026] space-y-6 ${
         isModalMode
-          ? 'bg-zinc-950 p-4 sm:p-6 rounded-2xl border border-purple-500/30 max-w-7xl mx-auto shadow-2xl my-4'
-          : 'min-h-screen bg-zinc-950 p-3 sm:p-6'
+          ? 'bg-[#EAE7DF] p-4 sm:p-6 rounded-2xl border border-purple-500/30 max-w-7xl mx-auto shadow-sm my-4'
+          : 'min-h-screen bg-[#EAE7DF] p-3 sm:p-6'
       }`}
     >
       <RelatorioControls
@@ -433,7 +433,7 @@ export default function RelatorioProducaoSandbox({
 
   if (isModalMode) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-2 sm:p-4 flex justify-center items-start">
+      <div className="fixed inset-0 z-50 bg-white/90 backdrop-blur-md overflow-y-auto p-2 sm:p-4 flex justify-center items-start">
         {mainContent}
       </div>
     );

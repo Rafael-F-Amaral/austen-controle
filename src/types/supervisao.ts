@@ -124,7 +124,7 @@ export interface RawRegistroProducao {
   tipo_maquina?: string;
   operadora_nome?: string;
   operadora?: string;
-  colaboradora?: string;
+  operador?: string;
   operacao_nome?: string;
   operacao?: string;
   processo_nome?: string;

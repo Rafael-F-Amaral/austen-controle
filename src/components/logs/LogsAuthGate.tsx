@@ -39,18 +39,18 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080c] text-zinc-100 flex items-center justify-center p-4 font-sans select-none">
-      <div className="w-full max-w-md bg-zinc-950/90 border border-zinc-800/90 rounded-2xl p-8 shadow-2xl backdrop-blur-xl">
+    <div className="min-h-screen bg-[#EFECE4] text-[#182026] flex items-center justify-center p-4 font-sans select-none">
+      <div className="w-full max-w-md bg-[#EAE7DF] border border-[#D6D1C6] rounded-2xl p-8 shadow-sm backdrop-blur-xl">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 shadow-inner">
             <Lock className="w-7 h-7 text-amber-400" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
+          <h1 className="text-xl font-bold tracking-tight text-[#182026]">
             Acesso Restrito — Logs de Auditoria
           </h1>
-          <p className="text-xs text-zinc-400 mt-1.5">
+          <p className="text-xs text-[#64748B] mt-1.5">
             Insira sua credencial de segurança para visualizar a tabela{' '}
-            <code className="text-amber-300 font-mono">log_edit</code>
+            <code className="text-amber-300 font-mono">austen_trilha_edicoes</code>
           </p>
           {IS_DEMO_MODE && (
             <div className="mt-3 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-amber-200">
@@ -61,7 +61,7 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
 
         <form onSubmit={handlePasswordLogin} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2">
+            <label className="block text-[11px] font-mono uppercase tracking-wider text-[#64748B] mb-2">
               Senha de Autorização
             </label>
             <div className="relative">
@@ -75,12 +75,12 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
                 placeholder="Digite apenas a sua senha..."
                 autoFocus
                 autoComplete="current-password"
-                className="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pr-11 text-sm text-white placeholder-zinc-500 outline-none transition-all font-mono"
+                className="w-full bg-[#F7F5F0] border border-[#C2BCB0] focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 pr-11 text-sm text-[#182026] placeholder-zinc-500 outline-none transition-all font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E293B] transition-colors cursor-pointer"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -119,7 +119,7 @@ export function LogsAuthGate({ onAuthorized }: LogsAuthGateProps) {
               window.history.pushState({}, '', '/');
               window.dispatchEvent(new PopStateEvent('popstate'));
             }}
-            className="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-[#D6D1C6] text-[#334155] hover:text-[#182026] text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar ao Austen Controle

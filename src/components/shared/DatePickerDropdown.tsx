@@ -25,7 +25,7 @@ export function DatePickerDropdown({
   selectedDate,
   onSelectDate,
   containerClassName,
-  dropdownClassName = 'absolute top-full left-0 mt-2 p-3 bg-[#121214] border border-zinc-800 rounded-lg shadow-2xl z-50 w-64 select-none',
+  dropdownClassName = 'absolute top-full left-0 mt-2 p-3 bg-[#F7F5F0] border border-[#D6D1C6] rounded-lg shadow-sm z-50 w-64 select-none',
   showTodayButton = false,
   todayIso = new Date().toISOString().split('T')[0],
   renderTrigger,
@@ -75,7 +75,7 @@ export function DatePickerDropdown({
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}
-            className="flex items-center gap-2 text-zinc-200 text-xs font-mono font-bold cursor-pointer hover:text-white"
+            className="flex items-center gap-2 text-[#1E293B] text-xs font-mono font-bold cursor-pointer hover:text-[#182026]"
           >
             <Calendar className="w-4 h-4 text-purple-400 shrink-0" />
             <span>{formattedDate}</span>
@@ -87,8 +87,8 @@ export function DatePickerDropdown({
               onClick={() => onSelectDate(todayIso)}
               className={`ml-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer shrink-0 ${
                 selectedDate === todayIso
-                  ? 'bg-[#7B2CBF] text-white'
-                  : 'bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700'
+                  ? 'bg-[#7B2CBF] text-[#182026]'
+                  : 'bg-[#E5E1D8] text-[#334155] hover:text-[#182026] hover:bg-[#E2E8F0]'
               }`}
               title="Voltar para a data de hoje"
             >
@@ -111,11 +111,11 @@ export function DatePickerDropdown({
                   setCurrentMonthView((prev) => prev - 1);
                 }
               }}
-              className="p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1 hover:bg-[#E5E1D8] rounded text-[#64748B] hover:text-[#182026] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs font-bold text-zinc-200 capitalize">
+            <span className="text-xs font-bold text-[#1E293B] capitalize">
               {new Date(currentYearView, currentMonthView).toLocaleString('pt-BR', {
                 month: 'long',
                 year: 'numeric',
@@ -131,13 +131,13 @@ export function DatePickerDropdown({
                   setCurrentMonthView((prev) => prev + 1);
                 }
               }}
-              className="p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1 hover:bg-[#E5E1D8] rounded text-[#64748B] hover:text-[#182026] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500 mb-1">
+          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#64748B] mb-1">
             <span>D</span>
             <span>S</span>
             <span>T</span>
@@ -165,10 +165,10 @@ export function DatePickerDropdown({
                   onClick={() => handleDaySelect(day)}
                   className={`w-7 h-7 text-xs rounded flex items-center justify-center transition-all cursor-pointer font-mono ${
                     isSelected
-                      ? 'bg-[#7B2CBF] text-white font-bold shadow-sm shadow-purple-900'
+                      ? 'bg-[#7B2CBF] text-[#182026] font-bold shadow-sm shadow-purple-900'
                       : isToday
                         ? 'border border-[#7B2CBF] text-purple-400 font-bold'
-                        : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                        : 'text-[#334155] hover:bg-[#E5E1D8] hover:text-[#182026]'
                   }`}
                 >
                   {day}

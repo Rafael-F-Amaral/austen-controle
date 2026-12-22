@@ -41,8 +41,8 @@ export async function fetchMonitorStaticMetadata(): Promise<{
   operacoesCategorias: OperacaoCanonicaCategoria[];
 }> {
   const [pausasRes, catRes] = await Promise.all([
-    supabase.from('cronograma_pausas').select('*'),
-    supabase.from('operacoes_canonicas').select('operacao_nome, categoria_nome').eq('ativo', true),
+    supabase.from('austen_grade_pausas').select('*'),
+    supabase.from('austen_catalogo_operacoes').select('operacao_nome, categoria_nome').eq('ativo', true),
   ]);
 
   return {
@@ -58,9 +58,9 @@ export async function fetchMonitorDataByDate(targetDate: string): Promise<{
 }> {
   const dateQuery = targetDate || getLocalTodayStr();
   const [macRes, sessRes, prodRes] = await Promise.all([
-    supabase.from('vw_status_maquinas_tempo_real').select('*'),
-    supabase.from('sessoes_trabalho').select('*').eq('data', dateQuery),
-    supabase.from('apontamentos_producao').select('*').eq('data', dateQuery).order('created_at', { ascending: false }),
+    supabase.from('austen_vw_status_estacoes').select('*'),
+    supabase.from('austen_sessoes_estacao').select('*').eq('data', dateQuery),
+    supabase.from('austen_registros_producao').select('*').eq('data', dateQuery).order('created_at', { ascending: false }),
   ]);
 
   const machines = !macRes.error && macRes.data ? (macRes.data as RawMachineRow[]) : [];
@@ -93,15 +93,15 @@ export async function fetchMonitorHistoricoT30(): Promise<{
   historicoOperadoraProcesso: Record<string, Record<string, number>>;
 }> {
   const [{ data: procData, error: procErr }, { data: opProcData, error: opProcErr }] = await Promise.all([
-    supabase.from('analise_media_t30_processo').select('*'),
-    supabase.from('analise_media_t30_operadora_processo').select('*'),
+    supabase.from('austen_bi_t30_processo').select('*'),
+    supabase.from('austen_bi_t30_operador_processo').select('*'),
   ]);
 
   if (procErr) {
-    console.warn('[MonitorProcessos] Erro ao buscar analise_media_t30_processo:', procErr);
+    console.warn('[MonitorProcessos] Erro ao buscar austen_bi_t30_processo:', procErr);
   }
   if (opProcErr) {
-    console.warn('[MonitorProcessos] Erro ao buscar analise_media_t30_operadora_processo:', opProcErr);
+    console.warn('[MonitorProcessos] Erro ao buscar austen_bi_t30_operador_processo:', opProcErr);
   }
 
   const mediasProc: Record<string, number> = {};

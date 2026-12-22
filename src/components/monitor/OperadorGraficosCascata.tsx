@@ -170,16 +170,16 @@ export function OperadorGraficosCascata({
   }, [card, dbRegistros, getMachineOperatorData, procHistPPH]);
 
   return (
-    <div className="bg-[#0b0c15] border border-purple-800/40 rounded-xl p-3 shadow-xl">
+    <div className="bg-[#F7F5F0] border border-purple-800/40 rounded-xl p-3 shadow-xl">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* GRÁFICO 1: RITMO INDIVIDUAL */}
-        <div className="bg-[#0f111c] border border-zinc-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-1.5">
+        <div className="bg-[#F7F5F0] border border-[#D6D1C6] rounded-lg p-2.5 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between border-b border-[#D6D1C6] pb-1.5">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-mono font-bold text-white uppercase tracking-wider">
+              <span className="text-[11px] font-mono font-bold text-[#182026] uppercase tracking-wider">
                 RITMO: {opData.opName}
               </span>
-              <span className="text-[9.5px] font-mono text-zinc-400 bg-zinc-900 px-1.5 py-0.2 rounded border border-zinc-800">
+              <span className="text-[9.5px] font-mono text-[#64748B] bg-[#F7F5F0] px-1.5 py-0.2 rounded border border-[#D6D1C6]">
                 MÁQ {opData.maqNum}
               </span>
             </div>
@@ -197,7 +197,7 @@ export function OperadorGraficosCascata({
             <span className="text-purple-400">Média T30 Op</span>
           </div>
 
-          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-800">
+          <div className="w-full h-[155px] min-h-[155px] bg-[#F7F5F0] p-1.5 rounded border border-[#D6D1C6]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={individualHourlyData}>
                 <CartesianGrid stroke="#22232e" strokeDasharray="3 3" />
@@ -205,7 +205,7 @@ export function OperadorGraficosCascata({
                 <YAxis hide={true} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#18181b',
+                    backgroundColor: '#FFFFFF',
                     borderColor: '#3f3f46',
                     borderRadius: '6px',
                     fontSize: '10px',
@@ -250,11 +250,11 @@ export function OperadorGraficosCascata({
         </div>
 
         {/* GRÁFICO 2: COMPARATIVO DA OPERAÇÃO */}
-        <div className="bg-[#0f111c] border border-zinc-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between border-b border-zinc-800/80 pb-1.5">
+        <div className="bg-[#F7F5F0] border border-[#D6D1C6] rounded-lg p-2.5 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between border-b border-[#D6D1C6] pb-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span
-                className="text-[11px] font-mono font-bold text-white uppercase tracking-wider whitespace-normal break-words leading-tight"
+                className="text-[11px] font-mono font-bold text-[#182026] uppercase tracking-wider whitespace-normal break-words leading-tight"
                 title={card.processoAtual}
               >
                 COMPARATIVO: {card.processoAtual}
@@ -277,7 +277,7 @@ export function OperadorGraficosCascata({
             </span>
           </div>
 
-          <div className="w-full h-[155px] min-h-[155px] bg-[#090a12] p-1.5 rounded border border-zinc-800">
+          <div className="w-full h-[155px] min-h-[155px] bg-[#F7F5F0] p-1.5 rounded border border-[#D6D1C6]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={compHourlyData}>
                 <CartesianGrid stroke="#22232e" strokeDasharray="3 3" />
@@ -285,7 +285,7 @@ export function OperadorGraficosCascata({
                 <YAxis hide={true} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#18181b',
+                    backgroundColor: '#FFFFFF',
                     borderColor: '#3f3f46',
                     borderRadius: '6px',
                     fontSize: '10px',

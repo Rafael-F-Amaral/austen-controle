@@ -11,16 +11,15 @@ export const CANONICAL_CATEGORIES = [
 ] as const;
 
 /**
- * Paleta A: Badges de categoria usadas em StatusMaquinas e MonitorProcessos (tons /70 e border /40).
- * Mantida separada da Paleta B para preservar paridade visual exata por tela.
+ * Paleta A: Badges minerais de categoria sobre superfície alabastro (#F7F5F0).
  */
 export function getMonitorCategoryBadgeStyle(catName: string): string {
   const norm = (catName || '').toLowerCase();
   if (norm.includes('atuador') || norm.includes('linear') || norm.includes('solaris')) {
-    return 'bg-teal-950/70 text-teal-300 border-teal-500/40';
+    return 'bg-[#1C6E68]/10 text-[#14544F] border-[#1C6E68]/25';
   }
   if (norm.includes('válvula') || norm.includes('valvula') || norm.includes('painel') || norm.includes('painéis') || norm.includes('paineis')) {
-    return 'bg-purple-950/70 text-purple-300 border-purple-500/40';
+    return 'bg-[#2563A8]/10 text-[#1D4E87] border-[#2563A8]/25';
   }
   if (
     norm.includes('hidráulic') ||
@@ -29,29 +28,28 @@ export function getMonitorCategoryBadgeStyle(catName: string): string {
     norm.includes('modulo') ||
     norm.includes('vortex')
   ) {
-    return 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40';
+    return 'bg-[#1F7A5A]/10 text-[#175E45] border-[#1F7A5A]/25';
   }
   if (norm.includes('calibra') || norm.includes('metrol')) {
-    return 'bg-violet-950/70 text-violet-300 border-violet-500/40';
+    return 'bg-[#474A8A]/10 text-[#373A70] border-[#474A8A]/25';
   }
   if (norm.includes('barramento') || norm.includes('elétric') || norm.includes('eletric')) {
-    return 'bg-indigo-950/70 text-indigo-300 border-indigo-500/40';
+    return 'bg-[#2A628F]/10 text-[#1F4B6E] border-[#2A628F]/25';
   }
   if (norm.includes('servo') || norm.includes('conjunto') || norm.includes('apex')) {
-    return 'bg-fuchsia-950/70 text-fuchsia-300 border-fuchsia-500/40';
+    return 'bg-[#9E3B63]/10 text-[#7D2C4D] border-[#9E3B63]/25';
   }
   if (norm.includes('controle') || norm.includes('clp')) {
-    return 'bg-blue-950/70 text-blue-300 border-blue-500/40';
+    return 'bg-[#24578A]/10 text-[#1B4269] border-[#24578A]/25';
   }
   if (norm.includes('esd') || norm.includes('acondicionamento') || norm.includes('técnica') || norm.includes('tecnica')) {
-    return 'bg-amber-950/70 text-amber-300 border-amber-500/40';
+    return 'bg-[#B4690E]/10 text-[#8F5209] border-[#B4690E]/25';
   }
-  return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+  return 'bg-[#E1DDD3] text-[#4A5560] border-[#C2BCB0]';
 }
 
 /**
- * Paleta B: Badges de categoria usadas em Apontamentos e HistoricoAprovados (tons /40 e border /50).
- * Mantida separada da Paleta A para preservar paridade visual exata por tela.
+ * Paleta B: Badges minerais de categoria usadas em Apontamentos e HistoricoAprovados.
  */
 export function getApontamentoCategoryBadgeStyle(
   category: string,
@@ -59,22 +57,22 @@ export function getApontamentoCategoryBadgeStyle(
 ): string {
   const norm = (category || '').toLowerCase();
   if (norm.includes('atuador') || norm.includes('solaris')) {
-    return 'bg-cyan-950/40 text-cyan-300 border-cyan-700/50';
+    return 'bg-[#1C6E68]/10 text-[#14544F] border-[#1C6E68]/25';
   }
   if (norm.includes('válvula') || norm.includes('valvula') || norm.includes('painel') || norm.includes('painéis')) {
-    return 'bg-purple-950/40 text-purple-300 border-purple-700/50';
+    return 'bg-[#2563A8]/10 text-[#1D4E87] border-[#2563A8]/25';
   }
   if (norm.includes('hidráulic') || norm.includes('hidraulic') || norm.includes('módulo') || norm.includes('vortex')) {
-    return 'bg-emerald-950/40 text-emerald-300 border-emerald-700/50';
+    return 'bg-[#1F7A5A]/10 text-[#175E45] border-[#1F7A5A]/25';
   }
   if (norm.includes('servo') || norm.includes('conjunto')) {
-    return 'bg-amber-950/40 text-amber-300 border-amber-700/50';
+    return 'bg-[#B4690E]/10 text-[#8F5209] border-[#B4690E]/25';
   }
   if (norm.includes('calibra') || norm.includes('barramento')) {
-    return 'bg-teal-950/40 text-teal-300 border-teal-700/50';
+    return 'bg-[#2A628F]/10 text-[#1F4B6E] border-[#2A628F]/25';
   }
   if (options.includeEmbalagem && (norm.includes('esd') || norm.includes('acondicionamento'))) {
-    return 'bg-blue-950/40 text-blue-300 border-blue-700/50';
+    return 'bg-[#474A8A]/10 text-[#373A70] border-[#474A8A]/25';
   }
-  return 'bg-zinc-900 text-zinc-300 border-zinc-800';
+  return 'bg-[#E1DDD3] text-[#4A5560] border-[#C2BCB0]';
 }

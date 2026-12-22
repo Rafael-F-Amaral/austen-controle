@@ -1,14 +1,9 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import LoginScreen from './components/LoginScreen';
-import DashboardSupervisor from './DashboardSupervisor';
-import MensagensSecretas from './components/MensagensSecretas';
+import PainelOperacional from './PainelOperacional';
+import CanalMensagens from './components/CanalMensagens';
 import LogsAuditPage from './components/LogsAuditPage';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { useIdleTimeout } from './hooks/useIdleTimeout';
@@ -95,10 +90,10 @@ export default function App() {
         }
 
         const perfilLower = String(perm.perfil || '').toLowerCase();
-        const verifiedRole: 'admin' | 'colaboradora' =
+        const verifiedRole: 'admin' | 'operador' =
           perm.acesso_total || perfilLower === 'admin' || perfilLower === 'administrador' || perfilLower === 'supervisor'
             ? 'admin'
-            : 'colaboradora';
+            : 'operador';
 
         setUser({ ...savedUser, role: verifiedRole });
       } catch {
@@ -163,7 +158,7 @@ export default function App() {
   if (isMensagensRoute && user && user.role === 'admin') {
     return (
       <ErrorBoundary fallbackTitle="Falha no Módulo de Mensagens">
-        <MensagensSecretas
+        <CanalMensagens
           onBack={() => {
             window.history.pushState({}, '', '/');
             setIsMensagensRoute(false);
@@ -175,7 +170,7 @@ export default function App() {
 
   return (
     <ErrorBoundary fallbackTitle="Falha no Austen Controle">
-      <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-[#9d4edd]/30">
+      <div className="min-h-dvh bg-[var(--austen-canvas)] text-[var(--austen-ink)] flex flex-col relative overflow-x-hidden">
         <AnimatePresence mode="wait">
           {!user ? (
             <motion.div
@@ -183,23 +178,15 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35 }}
-              className="min-h-screen flex flex-col w-full relative overflow-y-auto"
+              transition={{ duration: 0.25 }}
+              className="min-h-dvh w-full"
             >
-              {/* Core Main Area - Centered Layout */}
-              <main
-                id="app-main-content"
-                className="flex-1 w-full flex items-center justify-center py-6 md:py-8 relative z-10"
-              >
-                <div className="w-full flex justify-center">
-                  <LoginScreen
-                    onLoginSuccess={handleLoginSuccess}
-                    addToast={addToast}
-                    mode="supabase"
-                    theme="dark"
-                  />
-                </div>
-              </main>
+              <LoginScreen
+                onLoginSuccess={handleLoginSuccess}
+                addToast={addToast}
+                mode="supabase"
+                theme="dark"
+              />
             </motion.div>
           ) : (
             <motion.div
@@ -207,10 +194,10 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="w-full min-h-screen md:h-screen"
+              transition={{ duration: 0.25 }}
+              className="w-full min-h-dvh"
             >
-              <DashboardSupervisor
+              <PainelOperacional
                 userEmail={user.email}
                 onLogout={handleLogout}
                 addToast={addToast}
@@ -233,26 +220,28 @@ export default function App() {
                   initial={{ opacity: 0, y: 20, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-                  className="w-full pointer-events-auto bg-zinc-950/95 border border-zinc-800 rounded-lg p-4 shadow-2xl flex items-start gap-3 backdrop-blur-md"
+                  className="austen-popover w-full pointer-events-auto p-4 flex items-start gap-3"
                 >
                   {isSuccess ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   ) : isError ? (
-                    <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                   ) : (
-                    <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+                    <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                   )}
 
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400 block font-bold">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--austen-ink-muted)] block font-semibold">
                       {isSuccess ? 'Sucesso' : isError ? 'Erro' : 'Notificação'}
                     </span>
-                    <p className="text-xs text-zinc-200 mt-1 font-sans leading-relaxed">{toast.text}</p>
+                    <p className="text-xs text-[var(--austen-ink)] mt-1 leading-relaxed">{toast.text}</p>
                   </div>
 
                   <button
+                    type="button"
+                    aria-label="Fechar notificação"
                     onClick={() => removeToast(toast.id)}
-                    className="text-zinc-500 hover:text-white transition-colors cursor-pointer"
+                    className="text-[var(--austen-ink-muted)] hover:text-[#182026] transition-colors cursor-pointer"
                   >
                     <X size={14} />
                   </button>

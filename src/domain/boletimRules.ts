@@ -1,7 +1,7 @@
 import { getOperacaoInfo } from '../lib/operacoesCanonicas';
 import type { RawRegistroProducao } from '../types/supervisao';
 import type {
-  ColaboradoraRelatorio,
+  OperadorRelatorio,
   DisplayMode,
   FlatProcessoRow,
   LinhaGrupoFiltro,
@@ -251,13 +251,13 @@ export function filterRowsByPeriod(
 export function groupRowsIntoColaboradoras(
   targetRows: RawRegistroProducao[],
   supervisorName: string
-): ColaboradoraRelatorio[] {
+): OperadorRelatorio[] {
   if (targetRows.length === 0) return [];
 
-  const map = new Map<string, ColaboradoraRelatorio>();
+  const map = new Map<string, OperadorRelatorio>();
 
   targetRows.forEach((row) => {
-    const colab = String(row.operadora_nome || row.colaboradora || 'NÃO INFORMADA').toUpperCase().trim();
+    const colab = String(row.operadora_nome || row.operador || 'NÃO INFORMADA').toUpperCase().trim();
     if (!map.has(colab)) {
       map.set(colab, {
         nome: colab,
@@ -313,9 +313,9 @@ export function groupRowsIntoColaboradoras(
 }
 
 export function applyApprovalMode(
-  reportData: ColaboradoraRelatorio[],
+  reportData: OperadorRelatorio[],
   selectedModoAprovacao: string
-): ColaboradoraRelatorio[] {
+): OperadorRelatorio[] {
   if (selectedModoAprovacao === 'TEMPO_REAL') {
     return reportData;
   }
@@ -339,7 +339,7 @@ export function applyApprovalMode(
 }
 
 export function filterColaboradorasData(
-  baseReportData: ColaboradoraRelatorio[],
+  baseReportData: OperadorRelatorio[],
   filters: {
     filterPessoa: string;
     filterLinhaGrupo: LinhaGrupoFiltro;
@@ -349,7 +349,7 @@ export function filterColaboradorasData(
     filterLote: string;
     filterHora: string;
   }
-): ColaboradoraRelatorio[] {
+): OperadorRelatorio[] {
   const {
     filterPessoa,
     filterLinhaGrupo,
@@ -408,11 +408,11 @@ export function filterColaboradorasData(
         totalRefugo: filteredProcs.reduce((acc, p) => acc + (p.refugo || 0), 0),
       };
     })
-    .filter((c): c is ColaboradoraRelatorio => c !== null);
+    .filter((c): c is OperadorRelatorio => c !== null);
 }
 
 export function flattenReportProcessos(
-  filteredReportData: ColaboradoraRelatorio[],
+  filteredReportData: OperadorRelatorio[],
   displayMode: DisplayMode,
   supervisorName: string
 ): FlatProcessoRow[] {
@@ -493,7 +493,7 @@ export function flattenReportProcessos(
   return list;
 }
 
-export function computeOperacoesChaveTotais(filteredReportData: ColaboradoraRelatorio[]): OperacaoChaveResumo[] {
+export function computeOperacoesChaveTotais(filteredReportData: OperadorRelatorio[]): OperacaoChaveResumo[] {
   return OPERACOES_CHAVE_CONFIG.map((alvo) => {
     let totalConforme = 0;
     let totalRetrabalho = 0;

@@ -6,11 +6,11 @@ import {
   groupRowsIntoColaboradoras,
 } from '../domain/boletimRules';
 import type { RawRegistroProducao } from '../types/supervisao';
-import type { ColaboradoraRelatorio, PeriodoFiltro } from '../types/relatorio';
+import type { OperadorRelatorio, PeriodoFiltro } from '../types/relatorio';
 
 export async function fetchBoletimApprovedDates(): Promise<string[]> {
   const { data } = await supabase
-    .from('apontamentos_producao')
+    .from('austen_registros_producao')
     .select('data, aprovado_analise')
     .eq('aprovado_analise', true)
     .gte('data', APPROVED_DATES_MIN_ISO)
@@ -26,10 +26,10 @@ export async function fetchBoletimReportData(params: {
   filterPeriodoType: PeriodoFiltro;
   selectedModoAprovacao: string;
   supervisorName: string;
-}): Promise<ColaboradoraRelatorio[]> {
+}): Promise<OperadorRelatorio[]> {
   const { reportDate, filterPeriodoType, selectedModoAprovacao, supervisorName } = params;
 
-  let prodQuery = supabase.from('apontamentos_producao').select('*');
+  let prodQuery = supabase.from('austen_registros_producao').select('*');
 
   if (selectedModoAprovacao !== 'TEMPO_REAL') {
     prodQuery = prodQuery.eq('aprovado_analise', true);

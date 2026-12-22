@@ -2,7 +2,7 @@ import { getLocalTodayStr, MOCK_OPERATIONS_SCHEDULE } from '../domain/monitorMet
 
 export type MockRow = Record<string, unknown>;
 
-const STORAGE_KEY = 'austen_supervisao_mock_db_v3';
+const STORAGE_KEY = 'austen_supervisao_mock_db_v4';
 
 function offsetDateIso(daysOffset: number): string {
   const base = new Date();
@@ -44,7 +44,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     };
   });
 
-  const sessoes_trabalho: MockRow[] = MOCK_OPERATIONS_SCHEDULE.filter((item) => item.st !== 'MANUTENCAO').map(
+  const austen_sessoes_estacao: MockRow[] = MOCK_OPERATIONS_SCHEDULE.filter((item) => item.st !== 'MANUTENCAO').map(
     (item) => {
       const num = `MQ-${String(item.maq).padStart(2, '0')}`;
       const shortCode = String(100000 + item.maq * 137).slice(0, 6);
@@ -69,14 +69,14 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     }
   );
 
-  const apontamentos_producao: MockRow[] = [];
+  const austen_registros_producao: MockRow[] = [];
 
   // Hoje: registros variados (aprovados e pendentes) para Monitor, Apontamentos, Aprovação e Boletim
   MOCK_OPERATIONS_SCHEDULE.forEach((item, idx) => {
     const num = `MQ-${String(item.maq).padStart(2, '0')}`;
     const isApproved = idx % 3 !== 0;
     const status = isApproved ? 'aprovado' : 'pendente';
-    apontamentos_producao.push({
+    austen_registros_producao.push({
       id: `ap-${today}-${item.maq}`,
       data: today,
       data_registro: today,
@@ -111,7 +111,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     MOCK_OPERATIONS_SCHEDULE.slice(0, 12).forEach((item, idx) => {
       const num = `MQ-${String(item.maq).padStart(2, '0')}`;
       const qty = Math.max(40, item.prod + ((idx + dIdx) % 5) * 8 - 12);
-      apontamentos_producao.push({
+      austen_registros_producao.push({
         id: `ap-${dateIso}-${item.maq}`,
         data: dateIso,
         data_registro: dateIso,
@@ -142,7 +142,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     });
   });
 
-  const operacoes_canonicas: MockRow[] = Array.from(
+  const austen_catalogo_operacoes: MockRow[] = Array.from(
     new Map(
       MOCK_OPERATIONS_SCHEDULE.map((item) => [
         item.proc,
@@ -160,7 +160,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     ).values()
   );
 
-  const cronograma_pausas: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
+  const austen_grade_pausas: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
     id: `pausa-${item.maq}`,
     operadora_nome: item.op,
     nome_operadora: item.op,
@@ -172,14 +172,14 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     pausa_tarde_fim: '15:30',
   }));
 
-  const analise_media_t30_processo: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
+  const austen_bi_t30_processo: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
     operacao_nome: item.proc,
     total_producao: item.pph * 120,
     total_tempo: 120,
     media_pecas_hora: item.pph,
   }));
 
-  const analise_media_t30_operadora_processo: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
+  const austen_bi_t30_operador_processo: MockRow[] = MOCK_OPERATIONS_SCHEDULE.map((item) => ({
     operadora_nome: item.op,
     operacao_nome: item.proc,
     total_producao: (item.pph + 1) * 40,
@@ -187,7 +187,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     media_pecas_hora: item.pph + 1,
   }));
 
-  const ocorrencias_producao: MockRow[] = [
+  const austen_ocorrencias_linha: MockRow[] = [
     {
       id: 'oc-1',
       num_maquina: 'MQ-16',
@@ -212,7 +212,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     },
   ];
 
-  const sistema_configuracoes: MockRow[] = [
+  const austen_parametros_sistema: MockRow[] = [
     {
       chave: 'senha_supervisor_padrao',
       nome_responsavel: 'Supervisor Turno A (Demo)',
@@ -231,7 +231,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
   const yesterdayBR = yesterday.split('-').reverse().join('/');
   const twoDaysAgoBR = twoDaysAgo.split('-').reverse().join('/');
 
-  const log_edit: MockRow[] = [
+  const austen_trilha_edicoes: MockRow[] = [
     {
       id: 'log-01',
       data: today,
@@ -406,7 +406,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     },
   ];
 
-  const presenca_apontamento: MockRow[] = [
+  const austen_presenca_turno: MockRow[] = [
     {
       user_key: 'apontamento.turno1@austen.demo',
       apontadora_nome: 'Patrícia Viana',
@@ -430,7 +430,7 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
     },
   ];
 
-  const mensagens_apontamento: MockRow[] = [
+  const austen_mensagens_chao: MockRow[] = [
     {
       id: 'msg-1',
       remetente: 'Controle Industrial',
@@ -473,23 +473,23 @@ function buildInitialDatabase(): Record<string, MockRow[]> {
 
   return {
     maquinas,
-    vw_status_maquinas_tempo_real: maquinas,
-    sessoes_trabalho,
-    sessoes_producao: sessoes_trabalho,
-    apontamentos_producao,
-    registro_apontamentos: apontamentos_producao,
-    vw_registros_terminal: apontamentos_producao,
-    vw_registros_aprovados: apontamentos_producao.filter((r) => r.aprovado_analise === true),
-    cronograma_pausas,
-    operacoes_canonicas,
-    analise_media_t30_processo,
-    analise_media_t30_operadora_processo,
-    ocorrencias_producao,
-    ocorrencias_terminal: ocorrencias_producao,
-    sistema_configuracoes,
-    log_edit,
-    presenca_apontamento,
-    mensagens_apontamento,
+    austen_vw_status_estacoes: maquinas,
+    austen_sessoes_estacao,
+    sessoes_producao: austen_sessoes_estacao,
+    austen_registros_producao,
+    registro_apontamentos: austen_registros_producao,
+    austen_vw_lotes_terminal: austen_registros_producao,
+    austen_vw_lotes_aprovados: austen_registros_producao.filter((r) => r.aprovado_analise === true),
+    austen_grade_pausas,
+    austen_catalogo_operacoes,
+    austen_bi_t30_processo,
+    austen_bi_t30_operador_processo,
+    austen_ocorrencias_linha,
+    ocorrencias_terminal: austen_ocorrencias_linha,
+    austen_parametros_sistema,
+    austen_trilha_edicoes,
+    austen_presenca_turno,
+    austen_mensagens_chao,
     austen_usuarios_permissoes,
   };
 }

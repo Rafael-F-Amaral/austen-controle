@@ -28,10 +28,10 @@ type FilterFn = (row: MockRow) => boolean;
 type OrderSpec = { column: string; ascending: boolean };
 
 const TABLE_ALIASES: Record<string, string> = {
-  registro_apontamentos: 'apontamentos_producao',
-  vw_registros_terminal: 'apontamentos_producao',
-  sessoes_producao: 'sessoes_trabalho',
-  ocorrencias_terminal: 'ocorrencias_producao',
+  registro_apontamentos: 'austen_registros_producao',
+  austen_vw_lotes_terminal: 'austen_registros_producao',
+  sessoes_producao: 'austen_sessoes_estacao',
+  ocorrencias_terminal: 'austen_ocorrencias_linha',
 };
 
 function resolveTableName(table: string): string {
@@ -39,17 +39,17 @@ function resolveTableName(table: string): string {
 }
 
 function syncDerivedViews(db: Record<string, MockRow[]>, tableName: string): void {
-  if (tableName === 'apontamentos_producao') {
-    const base = db.apontamentos_producao || [];
+  if (tableName === 'austen_registros_producao') {
+    const base = db.austen_registros_producao || [];
     db.registro_apontamentos = base;
-    db.vw_registros_terminal = base;
-    db.vw_registros_aprovados = base.filter(
+    db.austen_vw_lotes_terminal = base;
+    db.austen_vw_lotes_aprovados = base.filter(
       (r) => r.aprovado_analise === true || r.status === 'aprovado' || r.status_aprovacao === 'aprovado'
     );
-  } else if (tableName === 'sessoes_trabalho') {
-    db.sessoes_producao = db.sessoes_trabalho || [];
+  } else if (tableName === 'austen_sessoes_estacao') {
+    db.sessoes_producao = db.austen_sessoes_estacao || [];
   } else if (tableName === 'maquinas') {
-    db.vw_status_maquinas_tempo_real = db.maquinas || [];
+    db.austen_vw_status_estacoes = db.maquinas || [];
   }
 }
 

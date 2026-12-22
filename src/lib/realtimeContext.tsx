@@ -175,11 +175,11 @@ export const RealtimeProvider: React.FC<{ children: React.ReactNode; addToast: A
     return () => clearInterval(timer);
   }, []);
 
-  // Hook to fetch machines in real time from vw_status_maquinas_tempo_real
+  // Hook to fetch machines in real time from austen_vw_status_estacoes
   useEffect(() => {
     const fetchRealtimeMachines = async () => {
       try {
-        const resDirect = await supabase.from('vw_status_maquinas_tempo_real').select('*');
+        const resDirect = await supabase.from('austen_vw_status_estacoes').select('*');
 
         if (resDirect.error) {
           console.warn('[RealtimeContext] Aviso ao buscar status_tempo_real:', resDirect.error.message);
@@ -366,7 +366,7 @@ export const RealtimeProvider: React.FC<{ children: React.ReactNode; addToast: A
 
       const saveToSupabase = async () => {
         try {
-          const { error } = await supabase.from('apontamentos_producao').insert([
+          const { error } = await supabase.from('austen_registros_producao').insert([
             {
               apontadora,
               maquina: machineNo,

@@ -97,11 +97,11 @@ export function useMonitorData(selectedDate: string) {
 
     const globalChannel = supabase
       .channel('global_austen_realtime_monitor')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'apontamentos_producao' }, handleLiveDatabaseUpdate)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessoes_trabalho' }, handleLiveDatabaseUpdate)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_registros_producao' }, handleLiveDatabaseUpdate)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_sessoes_estacao' }, handleLiveDatabaseUpdate)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maquinas' }, handleLiveDatabaseUpdate)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'apontamentos_auditoria' }, handleLiveDatabaseUpdate)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'operacoes_canonicas' }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_auditoria_producao' }, handleLiveDatabaseUpdate)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_catalogo_operacoes' }, () => {
         void loadStaticMetadata();
         handleLiveDatabaseUpdate();
       })

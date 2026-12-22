@@ -36,7 +36,7 @@ flowchart LR
 
 O maior desafio não foi apenas técnico, mas **de produto**: a supervisão nunca havia utilizado um aplicativo na linha de produção e nem sempre conseguia traduzir de primeira o que precisava na tela. Foi necessário conduzir reuniões recorrentes e alinhamentos próximos no chão de fábrica para transformar a rotina de caderno e calculadora em um fluxo digital simples e natural.
 
-Na engenharia, o módulo conta com cálculo de ritmo descontando intervalos (`cronograma_pausas`), atualização reativa em tempo real, trilha de auditoria protegida por senha (`/logs`) e **35 testes automatizados** (Vitest) cobrindo regras de aprovação, boletim e métricas.
+Na engenharia, o módulo conta com cálculo de ritmo descontando intervalos (`austen_grade_pausas`), atualização reativa em tempo real, trilha de auditoria protegida por senha (`/logs`) e **35 testes automatizados** (Vitest) cobrindo regras de aprovação, boletim e métricas.
 
 ---
 

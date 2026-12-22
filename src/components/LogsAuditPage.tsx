@@ -49,8 +49,8 @@ export default function LogsAuditPage() {
       const validRows = await fetchAuthorizedAuditLogs();
       setLogs(validRows);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao carregar registros da tabela log_edit.';
-      console.error('[LogsAuditPage] Erro ao carregar log_edit:', err);
+      const msg = err instanceof Error ? err.message : 'Erro ao carregar registros da tabela austen_trilha_edicoes.';
+      console.error('[LogsAuditPage] Erro ao carregar austen_trilha_edicoes:', err);
       setFetchError(msg);
     } finally {
       setLoadingLogs(false);
@@ -63,7 +63,7 @@ export default function LogsAuditPage() {
 
     const channel = supabase
       .channel('realtime_log_edit_audit')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'log_edit' }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'austen_trilha_edicoes' }, () => {
         void fetchLogs();
       })
       .subscribe();
@@ -161,11 +161,11 @@ export default function LogsAuditPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07080c] text-zinc-100 font-sans flex flex-col">
-      <header className="sticky top-0 z-30 bg-zinc-950/95 border-b border-zinc-800/80 backdrop-blur-md px-6 py-4">
+    <div className="min-h-screen bg-[#EFECE4] text-[#182026] font-sans flex flex-col">
+      <header className="sticky top-0 z-30 bg-[#EAE7DF] border-b border-[#D6D1C6] backdrop-blur-md px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center">
-            <h1 className="text-lg font-bold text-white tracking-tight">Auditoria de Edições</h1>
+            <h1 className="text-lg font-bold text-[#182026] tracking-tight">Auditoria de Edições</h1>
           </div>
 
           <div className="flex items-center gap-3">
@@ -180,7 +180,7 @@ export default function LogsAuditPage() {
                 window.history.pushState({}, '', '/');
                 window.dispatchEvent(new PopStateEvent('popstate'));
               }}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-medium text-zinc-200 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-[#C2BCB0] text-xs font-medium text-[#1E293B] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Painel

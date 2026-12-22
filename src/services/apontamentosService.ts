@@ -30,8 +30,8 @@ export interface AprovacaoRawBundle {
 export async function fetchAprovacaoRawData(): Promise<AprovacaoRawBundle> {
   const [resRegs, resTerm, resAprov] = await Promise.allSettled([
     supabase.from('registro_apontamentos').select('*').limit(200),
-    supabase.from('vw_registros_terminal').select('*').limit(200),
-    supabase.from('vw_registros_aprovados').select('*').limit(200),
+    supabase.from('austen_vw_lotes_terminal').select('*').limit(200),
+    supabase.from('austen_vw_lotes_aprovados').select('*').limit(200),
   ]);
 
   return {

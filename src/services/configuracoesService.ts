@@ -9,7 +9,7 @@ export interface SupervisorConfig {
 
 export async function fetchSupervisoresConfig(): Promise<SupervisorConfig[]> {
   const { data, error } = await supabase
-    .from('sistema_configuracoes')
+    .from('austen_parametros_sistema')
     .select('*')
     .order('updated_at', { ascending: false });
 
@@ -25,14 +25,14 @@ export async function upsertSupervisorConfig(payload: {
   updated_at: string;
   valor_hash?: string;
 }): Promise<void> {
-  const { error } = await supabase.from('sistema_configuracoes').upsert(payload, { onConflict: 'chave' });
+  const { error } = await supabase.from('austen_parametros_sistema').upsert(payload, { onConflict: 'chave' });
   if (error) {
     throw new Error(`Erro de permissão/RLS no Supabase: ${error.message}`);
   }
 }
 
 export async function deleteSupervisorConfig(chave: string): Promise<void> {
-  const { error } = await supabase.from('sistema_configuracoes').delete().eq('chave', chave);
+  const { error } = await supabase.from('austen_parametros_sistema').delete().eq('chave', chave);
   if (error) {
     throw error;
   }

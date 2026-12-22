@@ -7,7 +7,7 @@ export interface UserSession {
   email: string;
   displayName?: string;
   nome?: string;
-  role: 'admin' | 'colaboradora';
+  role: 'admin' | 'operador';
   createdAt: string;
   token?: string;
 }
@@ -171,10 +171,10 @@ export async function loginHibrido(emailRaw: string, passwordRaw?: string): Prom
   }
 
   const perfilLower = String(perm.perfil || data.user.app_metadata?.role || '').toLowerCase();
-  const role: 'admin' | 'colaboradora' =
+  const role: 'admin' | 'operador' =
     perm.acesso_total || perfilLower === 'admin' || perfilLower === 'administrador' || perfilLower === 'supervisor'
       ? 'admin'
-      : 'colaboradora';
+      : 'operador';
 
   const fullName =
     typeof data.user.user_metadata?.full_name === 'string'
@@ -249,7 +249,7 @@ export function extrairNomeApontadora(input?: unknown): string {
     'suporte',
     'teste',
     'colaborador',
-    'colaboradora',
+    'operador',
     'user',
     'usuario',
     'sistema',
