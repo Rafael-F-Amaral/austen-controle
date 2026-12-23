@@ -141,6 +141,30 @@ body {
   box-shadow: 0 0 0 3px var(--austen-accent-soft);
 }
 
+/* Alinhamento vertical e chevron limpo em TODOS os <select> .austen-input */
+select.austen-input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  line-height: 2.5rem;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 0.75rem !important;
+  padding-right: 2.25rem !important;
+  background-color: #FCFBF8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A5560' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 14px;
+}
+
+select.austen-input option {
+  background-color: #FCFBF8;
+  color: #182026;
+}
+
 .austen-login-brand-panel {
   background:
     radial-gradient(ellipse 85% 60% at 15% 10%, color-mix(in srgb, var(--austen-accent) 28%, transparent), transparent 62%),
