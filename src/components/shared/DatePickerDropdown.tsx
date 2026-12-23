@@ -77,7 +77,7 @@ export function DatePickerDropdown({
             onClick={() => setIsOpen((v) => !v)}
             className="flex items-center gap-2 text-[#1E293B] text-xs font-mono font-bold cursor-pointer hover:text-[#182026]"
           >
-            <Calendar className="w-4 h-4 text-purple-400 shrink-0" />
+            <Calendar className="w-4 h-4 text-[#1C6E68] shrink-0" />
             <span>{formattedDate}</span>
           </button>
 
@@ -85,14 +85,14 @@ export function DatePickerDropdown({
             <button
               type="button"
               onClick={() => onSelectDate(todayIso)}
-              className={`ml-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase transition-colors cursor-pointer shrink-0 ${
+              className={`ml-3 px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide transition-colors cursor-pointer shrink-0 ${
                 selectedDate === todayIso
-                  ? 'bg-[#7B2CBF] text-[#182026]'
-                  : 'bg-[#E5E1D8] text-[#334155] hover:text-[#182026] hover:bg-[#E2E8F0]'
+                  ? 'bg-[#1C6E68] text-white'
+                  : 'bg-[#E5E1D8] text-[#182026] hover:bg-[#D6D1C6]'
               }`}
               title="Voltar para a data de hoje"
             >
-              {selectedDate === todayIso ? 'HOJE' : 'IR P/ HOJE'}
+              {selectedDate === todayIso ? 'Hoje' : 'Ir p/ hoje'}
             </button>
           )}
         </>

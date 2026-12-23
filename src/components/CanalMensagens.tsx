@@ -316,7 +316,7 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
         {/* Cabeçalho */}
         <div className="flex items-center justify-between border-b border-[#D6D1C6] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-[#166534]">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -383,7 +383,7 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
                     : 'bg-[#F7F5F0] border-[#D6D1C6] text-[#334155] hover:border-[#C2BCB0]'
                 }`}
               >
-                <Users size={16} className={destinatario === 'TODAS' ? 'text-emerald-400' : 'text-[#64748B]'} />
+                <Users size={16} className={destinatario === 'TODAS' ? 'text-[#166534]' : 'text-[#64748B]'} />
                 <div className="min-w-0">
                   <div className="text-xs font-black uppercase truncate">Todas as Logadas</div>
                   <div className="text-[10px] text-[#64748B]">Envia para todos os terminais</div>
@@ -407,7 +407,7 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
                     }`}
                   >
                     <div className="relative shrink-0">
-                      <User size={16} className={isSelected ? 'text-emerald-400' : 'text-[#64748B]'} />
+                      <User size={16} className={isSelected ? 'text-[#166534]' : 'text-[#64748B]'} />
                       <span
                         className={`w-2 h-2 rounded-full absolute -top-0.5 -right-0.5 ring-2 ring-zinc-950 ${
                           ap.onlineAgora
@@ -421,7 +421,7 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-black uppercase truncate">{ap.apontadora_nome}</div>
                       <div
-                        className={`text-[10px] truncate ${ap.onlineAgora ? 'text-emerald-400 font-bold' : 'text-[#64748B]'}`}
+                        className={`text-[10px] truncate ${ap.onlineAgora ? 'text-[#166534] font-bold' : 'text-[#64748B]'}`}
                       >
                         {ap.tempoTexto || 'Disponível'}
                       </div>
@@ -456,8 +456,8 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
             <div
               className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                 feedback.tipo === 'ok'
-                  ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
-                  : 'bg-rose-950/60 border-rose-500/50 text-rose-300'
+                  ? 'bg-emerald-950/60 border-emerald-500/50 text-[#166534]'
+                  : 'bg-rose-950/60 border-rose-500/50 text-[#9F1239]'
               }`}
             >
               <CheckCircle2 size={16} className="shrink-0" />
@@ -485,7 +485,7 @@ export default function CanalMensagens({ onBack, defaultSenderName = '' }: Props
             type="button"
             onClick={handleAtualizarApps}
             disabled={atualizando}
-            className="w-full h-11 bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-amber-500/50 text-amber-300 disabled:opacity-50 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-11 bg-[#F7F5F0] hover:bg-[#E5E1D8] border border-amber-500/50 text-[#92400E] disabled:opacity-50 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <RefreshCw size={14} className={atualizando ? 'animate-spin' : ''} />
             {atualizando ? 'Enviando...' : 'Atualizar apps em produção'}

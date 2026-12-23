@@ -204,7 +204,7 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
                       <div className="min-w-0">
                         <div className="text-sm font-sans font-bold text-[#182026] truncate flex items-center gap-2">
                           <span>{sup.nome_responsavel || 'Supervisor Sem Nome'}</span>
-                          <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/50 flex items-center gap-1">
+                          <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-[#166534] border border-emerald-800/50 flex items-center gap-1">
                             <ShieldCheck className="w-2.5 h-2.5" />
                             SCRYPT ATIVO
                           </span>
@@ -248,15 +248,15 @@ export default function Configuracoes({ addToast }: ConfiguracoesProps) {
 
           <form onSubmit={handleSalvarSenha} className="mt-5 space-y-4">
             {errorMessage && (
-              <div className="bg-rose-950/40 border border-rose-800/80 rounded-xl p-3.5 flex items-start gap-3 text-rose-300 text-xs font-sans">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+              <div className="bg-rose-950/40 border border-rose-800/80 rounded-xl p-3.5 flex items-start gap-3 text-[#9F1239] text-xs font-sans">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#9F1239]" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
             {successMessage && (
-              <div className="bg-emerald-950/40 border border-emerald-800/80 rounded-xl p-3.5 flex items-start gap-3 text-emerald-300 text-xs font-sans">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+              <div className="bg-emerald-950/40 border border-emerald-800/80 rounded-xl p-3.5 flex items-start gap-3 text-[#166534] text-xs font-sans">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#166534]" />
                 <span>{successMessage}</span>
               </div>
             )}

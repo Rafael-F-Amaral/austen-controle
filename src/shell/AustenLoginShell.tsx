@@ -62,14 +62,14 @@ export function AustenLoginShell({
   }, [moduleId]);
 
   return (
-    <div className="min-h-dvh w-full grid grid-cols-1 lg:grid-cols-12 bg-[#F7F5F0] text-[#182026]">
+    <div className="min-h-dvh w-full grid grid-cols-1 lg:grid-cols-12 bg-[#FFFFFF] text-[#0F172A]">
       {/* Coluna Esquerda — Painel Arquitetônico de Marca */}
       <aside className="austen-login-brand-panel hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between p-12 text-white">
         <div className="relative z-10">
           <AustenLogo moduleLabel={moduleLabel} tone="light" />
         </div>
 
-        <div className="relative z-10 max-w-md flex flex-col gap-4">
+        <div className="relative z-10 max-w-md flex flex-col gap-4 my-auto">
           <div
             aria-hidden="true"
             className="h-1 w-10 rounded-full"
@@ -83,28 +83,22 @@ export function AustenLoginShell({
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-5">
-          <span>Ecossistema Austen</span>
-          <span className="font-mono">Acesso corporativo</span>
-        </div>
+        <div aria-hidden="true" className="h-4" />
       </aside>
 
       {/* Coluna Direita — Formulário em Superfície Pedra Quente + Card Alabastro */}
       <div className="lg:col-span-7 xl:col-span-7 flex flex-col justify-between min-h-dvh bg-[#EAE7DF]">
         <div className="flex-1 flex items-center justify-center px-6 py-12">
           <div id="login-card" className="austen-card w-full max-w-[420px] p-8 flex flex-col">
-            {/* Logo visível no mobile */}
-            <div className="mb-8 lg:hidden">
-              <AustenLogo moduleLabel={moduleLabel} tone="dark" />
+            {/* Logo visível no mobile — centralizado, maior e na cor do app */}
+            <div className="mb-8 flex justify-center lg:hidden">
+              <AustenLogo moduleLabel={moduleLabel} tone="dark" size="lg" tinted />
             </div>
 
             <div className="mb-7">
-              <h2 className="austen-display text-2xl font-bold tracking-tight text-[#182026]">
+              <h2 className="austen-display text-2xl font-bold tracking-tight text-[#0F172A]">
                 Acessar conta
               </h2>
-              <p className="text-sm text-[#64748B] mt-1">
-                {subtitle || `Entre com suas credenciais para continuar em ${moduleLabel}.`}
-              </p>
             </div>
 
             {error ? (
@@ -205,9 +199,8 @@ export function AustenLoginShell({
           </div>
         </div>
 
-        <footer className="h-10 shrink-0 border-t border-[#D6D1C6] bg-[#E2DED4] px-6 flex items-center justify-between text-xs text-[#5B6670]">
+        <footer className="h-10 shrink-0 border-t border-[#D6D1C6] bg-[#E2DED4] px-6 flex items-center text-xs text-[#5B6670]">
           <span>Austen · {moduleLabel}</span>
-          <span className="font-mono text-[11px]">Acesso seguro</span>
         </footer>
       </div>
     </div>

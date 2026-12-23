@@ -4,102 +4,108 @@ import { cn } from './cn';
 export interface AustenLogoProps {
   moduleLabel?: string;
   compact?: boolean;
-  /** 'dark' para fundo branco (padrão Claro Arquitetônico); 'light' para painel escuro do login */
+  /** Tamanho explícito do logotipo */
+  size?: 'sm' | 'md' | 'lg';
+  /** 'dark' para fundo claro; 'light' para painel escuro (#16202A) */
   tone?: 'dark' | 'light';
+  /** Pinta o logotipo e o rótulo com a cor mineral do módulo (var(--austen-accent)) */
+  tinted?: boolean;
   className?: string;
 }
 
 /**
- * Marca oficial unificada Austen — mesma posição e proporção em todos os apps.
- * Usa /austen_logo_white.png (invertido para tinta escura #0F172A sobre fundo branco).
+ * Marca oficial unificada Austen — módulo sempre centralizado abaixo do logotipo Austen.
  */
 export function AustenLogo({
   moduleLabel,
   compact = false,
+  size,
   tone = 'dark',
+  tinted = false,
   className,
 }: AustenLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const isLightOnDark = tone === 'light';
+  const resolvedSize = size ?? (compact ? 'sm' : 'md');
 
-  if (compact) {
-    return (
-      <div className={cn('inline-flex items-center gap-2.5 select-none min-w-0', className)}>
-        {!imgFailed ? (
+  const logoSizeClass =
+    resolvedSize === 'lg'
+      ? 'h-11 w-[160px]'
+      : resolvedSize === 'sm'
+        ? 'h-4'
+        : 'h-7';
+
+  const imgHeightClass =
+    resolvedSize === 'lg' ? 'h-11' : resolvedSize === 'sm' ? 'h-4' : 'h-7';
+
+  const labelSizeClass =
+    resolvedSize === 'lg'
+      ? 'text-[13px] tracking-[0.06em]'
+      : resolvedSize === 'sm'
+        ? 'text-[10px] tracking-wide'
+        : 'text-[11px] tracking-wide';
+
+  return (
+    <div
+      className={cn(
+        'inline-flex flex-col items-center justify-center select-none min-w-0',
+        resolvedSize === 'lg' ? 'gap-1.5' : resolvedSize === 'sm' ? 'gap-0.5' : 'gap-1',
+        className
+      )}
+    >
+      {!imgFailed ? (
+        tinted ? (
+          <div
+            role="img"
+            aria-label="Austen"
+            className={cn('shrink-0', logoSizeClass)}
+            style={{
+              backgroundColor: 'var(--austen-accent)',
+              WebkitMaskImage: 'url(/austen_logo_white.png)',
+              maskImage: 'url(/austen_logo_white.png)',
+              WebkitMaskRepeat: 'no-repeat',
+              maskRepeat: 'no-repeat',
+              WebkitMaskSize: 'contain',
+              maskSize: 'contain',
+              WebkitMaskPosition: 'center',
+              maskPosition: 'center',
+            }}
+          />
+        ) : (
           <img
             src="/austen_logo_white.png"
             alt="Austen"
             onError={() => setImgFailed(true)}
             className={cn(
-              'h-5 w-auto object-contain shrink-0',
-              !isLightOnDark && 'brightness-0 opacity-90'
+              'w-auto object-contain shrink-0',
+              imgHeightClass,
+              !isLightOnDark && 'brightness-0 opacity-95'
             )}
           />
-        ) : (
-          <span
-            className={cn(
-              'austen-display inline-flex items-center gap-1.5 text-[15px] font-bold tracking-tight',
-              isLightOnDark ? 'text-white' : 'text-[#182026]'
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--austen-accent)' }}
-            />
-            AUSTEN
-          </span>
-        )}
-        {moduleLabel ? (
-          <span
-            className={cn(
-              'text-xs font-semibold pl-2.5 border-l truncate',
-              isLightOnDark
-                ? 'text-slate-300 border-white/20'
-                : 'text-[#475569] border-[#C2BCB0]'
-            )}
-          >
-            {moduleLabel}
-          </span>
-        ) : null}
-      </div>
-    );
-  }
-
-  return (
-    <div className={cn('flex flex-col items-start gap-1.5 select-none min-w-0', className)}>
-      {!imgFailed ? (
-        <img
-          src="/austen_logo_white.png"
-          alt="Austen"
-          onError={() => setImgFailed(true)}
-          className={cn(
-            'h-7 w-auto object-contain',
-            !isLightOnDark && 'brightness-0 opacity-90'
-          )}
-        />
+        )
       ) : (
         <span
           className={cn(
-            'austen-display inline-flex items-center gap-2 text-lg font-bold tracking-tight',
-            isLightOnDark ? 'text-white' : 'text-[#182026]'
+            'austen-display inline-flex items-center justify-center gap-1.5 font-bold tracking-tight leading-none',
+            resolvedSize === 'lg'
+              ? 'text-2xl'
+              : resolvedSize === 'sm'
+                ? 'text-[14px]'
+                : 'text-lg',
+            tinted ? '' : isLightOnDark ? 'text-white' : 'text-[#16202A]'
           )}
+          style={tinted ? { color: 'var(--austen-accent)' } : undefined}
         >
-          <span
-            aria-hidden="true"
-            className="size-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--austen-accent)' }}
-          />
           AUSTEN
         </span>
       )}
       {moduleLabel ? (
         <span
           className={cn(
-            'text-xs font-semibold tracking-wide truncate',
-            isLightOnDark ? 'text-slate-300' : ''
+            'font-semibold text-center leading-tight truncate max-w-full',
+            labelSizeClass,
+            isLightOnDark ? 'text-[#CBD5E1]' : 'text-[#182026]'
           )}
-          style={isLightOnDark ? undefined : { color: 'var(--austen-accent)' }}
         >
           {moduleLabel}
         </span>

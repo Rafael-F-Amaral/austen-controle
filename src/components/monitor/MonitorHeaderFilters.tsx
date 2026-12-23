@@ -37,11 +37,11 @@ export function MonitorHeaderFilters({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-sans text-xl font-black uppercase tracking-widest text-[#7B2CBF]">
-              Monitor de Processos
+            <h2 className="austen-display text-2xl font-bold tracking-tight text-[#182026]">
+              Monitor de processos
             </h2>
-            <p className="text-[#64748B] text-xs font-sans uppercase tracking-widest mt-1">
-              Monitoramento Operacional
+            <p className="text-[#475569] text-xs mt-1">
+              Acompanhamento operacional em tempo real por atividade, estação e turno.
             </p>
           </div>
         </div>
@@ -52,25 +52,25 @@ export function MonitorHeaderFilters({
           <DatePickerDropdown
             selectedDate={selectedDate}
             onSelectDate={onSelectDate}
-            containerClassName="date-picker-container bg-[#F7F5F0] border border-[#D6D1C6] rounded-lg px-3 py-1.5 focus-within:border-[#7B2CBF] w-full sm:w-auto"
+            containerClassName="date-picker-container bg-white border border-[#C2BCB0] rounded-xl px-3 py-1.5 focus-within:border-[#1C6E68] w-full sm:w-auto"
             showTodayButton={true}
             todayIso={todayStr}
           />
 
           {/* Campo de Texto Digitável e Seletor para OPERADORA */}
           <div className="relative w-full sm:w-64">
-            <div className="flex items-center gap-2 bg-[#F7F5F0] border border-[#D6D1C6] focus-within:border-[#7B2CBF] rounded-lg px-3 py-1.5 transition-colors">
-              <User className="w-4 h-4 text-purple-400 shrink-0" />
+            <div className="flex items-center gap-2 bg-white border border-[#C2BCB0] focus-within:border-[#1C6E68] rounded-xl px-3 py-1.5 transition-colors">
+              <User className="w-4 h-4 text-[#1C6E68] shrink-0" />
               <input
                 type="text"
-                placeholder="DIGITAR OPERADORA..."
+                placeholder="Buscar operadora…"
                 value={searchOperator}
                 onChange={(e) => {
                   onChangeSearchOperator(e.target.value);
                   setIsOperatorDropdownOpen(true);
                 }}
                 onFocus={() => setIsOperatorDropdownOpen(true)}
-                className="bg-transparent text-[#1E293B] text-xs font-mono focus:outline-none w-full uppercase placeholder:text-zinc-600"
+                className="bg-transparent text-[#182026] text-xs focus:outline-none w-full placeholder:text-[#64748B]"
               />
               {searchOperator && (
                 <button
@@ -133,18 +133,18 @@ export function MonitorHeaderFilters({
 
           {/* Campo de Texto Digitável e Seletor para OPERAÇÃO */}
           <div className="relative w-full sm:w-72">
-            <div className="flex items-center gap-2 bg-[#F7F5F0] border border-[#D6D1C6] focus-within:border-[#7B2CBF] rounded-lg px-3 py-1.5 transition-colors">
-              <GitBranch className="w-4 h-4 text-purple-400 shrink-0" />
+            <div className="flex items-center gap-2 bg-white border border-[#C2BCB0] focus-within:border-[#1C6E68] rounded-xl px-3 py-1.5 transition-colors">
+              <GitBranch className="w-4 h-4 text-[#1C6E68] shrink-0" />
               <input
                 type="text"
-                placeholder="DIGITAR OPERAÇÃO..."
+                placeholder="Buscar operação…"
                 value={searchProcess}
                 onChange={(e) => {
                   onChangeSearchProcess(e.target.value);
                   setIsProcessDropdownOpen(true);
                 }}
                 onFocus={() => setIsProcessDropdownOpen(true)}
-                className="bg-transparent text-[#1E293B] text-xs font-mono focus:outline-none w-full uppercase placeholder:text-zinc-600"
+                className="bg-transparent text-[#182026] text-xs focus:outline-none w-full placeholder:text-[#64748B]"
               />
               {searchProcess && (
                 <button

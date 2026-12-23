@@ -417,17 +417,17 @@ export default function ColetorQrEstacao() {
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={`fixed top-6 right-6 z-[100] max-w-md p-4 rounded-xl shadow-sm flex items-start gap-3 border backdrop-blur-md ${
               customAlert.type === 'success'
-                ? 'bg-emerald-950/90 border-emerald-500 text-emerald-200'
+                ? 'bg-emerald-950/90 border-emerald-500 text-[#166534]'
                 : customAlert.type === 'warning'
-                  ? 'bg-amber-950/90 border-amber-500 text-amber-200'
+                  ? 'bg-amber-950/90 border-amber-500 text-[#92400E]'
                   : customAlert.type === 'error'
-                    ? 'bg-rose-950/90 border-rose-500 text-rose-200'
+                    ? 'bg-rose-950/90 border-rose-500 text-[#9F1239]'
                     : 'bg-purple-950/90 border-[#7B2CBF] text-purple-200'
             }`}
           >
-            {customAlert.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />}
-            {customAlert.type === 'warning' && <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />}
-            {customAlert.type === 'error' && <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />}
+            {customAlert.type === 'success' && <CheckCircle2 className="w-5 h-5 text-[#166534] shrink-0 mt-0.5" />}
+            {customAlert.type === 'warning' && <AlertTriangle className="w-5 h-5 text-[#92400E] shrink-0 mt-0.5" />}
+            {customAlert.type === 'error' && <XCircle className="w-5 h-5 text-[#9F1239] shrink-0 mt-0.5" />}
             {customAlert.type === 'info' && <AlertCircle className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />}
             <div className="flex-1 text-xs leading-relaxed font-sans font-medium">{customAlert.message}</div>
             <button
@@ -474,7 +474,7 @@ export default function ColetorQrEstacao() {
             {permissaoNegada && (
               <div className="absolute inset-0 bg-[#EAE7DF]/92 p-6 flex flex-col items-center justify-center text-center">
                 <AlertCircle className="w-10 h-10 text-rose-500 mb-2" />
-                <h4 className="text-sm font-bold text-rose-400 font-mono uppercase tracking-wider">
+                <h4 className="text-sm font-bold text-[#9F1239] font-mono uppercase tracking-wider">
                   Acesso à câmera indisponível
                 </h4>
                 <p className="text-xs text-[#64748B] mt-1 max-w-xs font-mono">

@@ -17,13 +17,13 @@ import type {
 } from '../types/monitor';
 
 export const OPERATOR_COLORS: OperatorColorToken[] = [
-  { stroke: '#10b981', fill: '#047857', bg: 'bg-emerald-500', text: 'text-emerald-400', border: 'border-emerald-500/40', badgeBg: 'bg-emerald-950/60', badgeBorder: 'border-emerald-800/50' },
+  { stroke: '#10b981', fill: '#047857', bg: 'bg-emerald-500', text: 'text-[#166534]', border: 'border-emerald-500/40', badgeBg: 'bg-emerald-950/60', badgeBorder: 'border-emerald-800/50' },
   { stroke: '#a855f7', fill: '#7e22ce', bg: 'bg-purple-500', text: 'text-purple-400', border: 'border-purple-500/40', badgeBg: 'bg-purple-950/60', badgeBorder: 'border-purple-800/50' },
   { stroke: '#38bdf8', fill: '#0284c7', bg: 'bg-sky-500', text: 'text-sky-400', border: 'border-sky-500/40', badgeBg: 'bg-sky-950/60', badgeBorder: 'border-sky-800/50' },
-  { stroke: '#f59e0b', fill: '#b45309', bg: 'bg-amber-500', text: 'text-amber-400', border: 'border-amber-500/40', badgeBg: 'bg-amber-950/60', badgeBorder: 'border-amber-800/50' },
-  { stroke: '#f43f5e', fill: '#be123c', bg: 'bg-rose-500', text: 'text-rose-400', border: 'border-rose-500/40', badgeBg: 'bg-rose-950/60', badgeBorder: 'border-rose-800/50' },
+  { stroke: '#f59e0b', fill: '#b45309', bg: 'bg-amber-500', text: 'text-[#92400E]', border: 'border-amber-500/40', badgeBg: 'bg-amber-950/60', badgeBorder: 'border-amber-800/50' },
+  { stroke: '#f43f5e', fill: '#be123c', bg: 'bg-rose-500', text: 'text-[#9F1239]', border: 'border-rose-500/40', badgeBg: 'bg-rose-950/60', badgeBorder: 'border-rose-800/50' },
   { stroke: '#84cc16', fill: '#4d7c0f', bg: 'bg-lime-500', text: 'text-lime-400', border: 'border-lime-500/40', badgeBg: 'bg-lime-950/60', badgeBorder: 'border-lime-800/50' },
-  { stroke: '#06b6d4', fill: '#0e7490', bg: 'bg-cyan-500', text: 'text-cyan-400', border: 'border-cyan-500/40', badgeBg: 'bg-cyan-950/60', badgeBorder: 'border-cyan-800/50' },
+  { stroke: '#06b6d4', fill: '#0e7490', bg: 'bg-cyan-500', text: 'text-[#155E75]', border: 'border-cyan-500/40', badgeBg: 'bg-cyan-950/60', badgeBorder: 'border-cyan-800/50' },
   { stroke: '#ec4899', fill: '#be185d', bg: 'bg-pink-500', text: 'text-pink-400', border: 'border-pink-500/40', badgeBg: 'bg-pink-950/60', badgeBorder: 'border-pink-800/50' },
   { stroke: '#6366f1', fill: '#4338ca', bg: 'bg-indigo-500', text: 'text-indigo-400', border: 'border-indigo-500/40', badgeBg: 'bg-indigo-950/60', badgeBorder: 'border-indigo-800/50' },
   { stroke: '#f97316', fill: '#c2410c', bg: 'bg-orange-500', text: 'text-orange-400', border: 'border-orange-500/40', badgeBg: 'bg-orange-950/60', badgeBorder: 'border-orange-800/50' },

@@ -164,6 +164,19 @@ body {
   display: none;
 }
 
+/* Zebra striping universal ("cor sim e cor não") em todas as tabelas e sub-tabelas */
+table tbody > tr:nth-child(odd) {
+  background-color: #FCFBF8;
+}
+
+table tbody > tr:nth-child(even) {
+  background-color: #ECE8DE;
+}
+
+table tbody > tr:hover {
+  background-color: #E3DED2;
+}
+
 .austen-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

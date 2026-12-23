@@ -199,27 +199,27 @@ export default function MonitorProcessos() {
             Carregando processos da operação...
           </div>
         ) : processedCards.length === 0 ? (
-          <div className="text-center py-16 border border-dashed border-[#D6D1C6] rounded-2xl bg-[#F7F5F0] p-8 max-w-md mx-auto">
-            <Power className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
-            <h3 className="text-sm font-mono font-bold text-[#334155] uppercase">
+          <div className="border border-[#D6D1C6] border-l-4 border-l-[#1C6E68] rounded-2xl bg-[#F7F5F0] p-6 max-w-md mx-auto">
+            <Power className="w-7 h-7 text-[#1C6E68] mb-2" />
+            <h3 className="text-sm font-semibold text-[#182026]">
               {isPast
                 ? `Nenhum registro em ${formatIsoDateBR(selectedDate)}`
                 : 'Nenhum processo ativo encontrado'}
             </h3>
-            <p className="text-xs text-[#64748B] mt-2">
+            <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
               {isPast
                 ? 'Não foram encontrados apontamentos ou produções homologadas para este dia. Escolha outra data no calendário ou volte para hoje.'
                 : !showOffline
-                  ? 'Todas as máquinas deste filtro estão desligadas. Clique em "EXIBIR DESLIGADAS" para visualizá-las.'
-                  : 'Nenhuma máquina corresponde ao filtro de linha selecionado.'}
+                  ? 'Todas as estações deste filtro estão desligadas no momento.'
+                  : 'Nenhuma estação corresponde ao filtro selecionado.'}
             </p>
             {isPast && (
               <button
                 type="button"
                 onClick={() => setSelectedDate(todayStr)}
-                className="mt-4 px-3 py-1.5 bg-[#7B2CBF] hover:bg-[#9d4edd] text-[#182026] text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer"
+                className="mt-4 px-3.5 py-2 bg-[#16202A] hover:bg-[#243240] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                Voltar para Hoje ({formatIsoDateBR(todayStr)})
+                Voltar para hoje ({formatIsoDateBR(todayStr)})
               </button>
             )}
           </div>

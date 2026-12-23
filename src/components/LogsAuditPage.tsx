@@ -169,8 +169,8 @@ export default function LogsAuditPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-mono">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-[#166534] font-mono">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#166534]" />
               <span>{authorizedEmail}</span>
             </div>
 
@@ -188,7 +188,7 @@ export default function LogsAuditPage() {
 
             <button
               onClick={handleLock}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-rose-200 transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-[#9F1239] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Bloquear
@@ -214,8 +214,8 @@ export default function LogsAuditPage() {
         />
 
         {fetchError && (
-          <div className="bg-rose-950/40 border border-rose-500/40 rounded-xl p-4 text-xs text-rose-200 flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+          <div className="bg-rose-950/40 border border-rose-500/40 rounded-xl p-4 text-xs text-[#9F1239] flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-[#9F1239] shrink-0" />
             <span>{fetchError}</span>
           </div>
         )}

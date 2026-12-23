@@ -48,13 +48,13 @@ interface MonitorProcessTableProps {
 }
 
 const HEADER_BASE_CLASS =
-  'px-2 py-2.5 text-[10.5px] uppercase tracking-wider font-bold text-[#334155] hover:text-[#182026] hover:bg-[#E5E1D8] cursor-pointer border-r border-[#D6D1C6] transition-colors';
+  'px-3 py-3 text-[11px] font-semibold text-[#182026] hover:bg-[#D6D1C6] cursor-pointer border-r border-[#C2BCB0] transition-colors whitespace-nowrap';
 const HEADER_WIDE_CLASS =
-  'px-2.5 py-2.5 text-[10.5px] uppercase tracking-wider font-bold text-[#334155] hover:text-[#182026] hover:bg-[#E5E1D8] cursor-pointer border-r border-[#D6D1C6] transition-colors';
+  'px-3.5 py-3 text-[11px] font-semibold text-[#182026] hover:bg-[#D6D1C6] cursor-pointer border-r border-[#C2BCB0] transition-colors whitespace-nowrap';
 const HEADER_NARROW_CLASS =
-  'px-1.5 py-2.5 text-[10.5px] uppercase tracking-wider font-bold text-[#334155] hover:text-[#182026] hover:bg-[#E5E1D8] cursor-pointer border-r border-[#D6D1C6] transition-colors';
+  'px-3 py-3 text-[11px] font-semibold text-[#182026] hover:bg-[#D6D1C6] cursor-pointer border-r border-[#C2BCB0] transition-colors whitespace-nowrap';
 const HEADER_COMPACT_CLASS =
-  'px-1 py-2.5 text-[10.5px] uppercase tracking-wider font-bold text-[#334155] hover:text-[#182026] hover:bg-[#E5E1D8] cursor-pointer border-r border-[#D6D1C6] transition-colors';
+  'px-3 py-3 text-[11px] font-semibold text-[#182026] hover:bg-[#D6D1C6] cursor-pointer border-r border-[#C2BCB0] transition-colors whitespace-nowrap';
 
 export function MonitorProcessTable({
   sortedCards,
@@ -91,21 +91,21 @@ export function MonitorProcessTable({
               id="filtro-status-processos"
               value={filterStatus}
               onChange={(e) => onChangeFilterStatus(e.target.value)}
-              className="bg-[#F7F5F0] border border-[#D6D1C6] hover:border-[#C2BCB0] rounded-lg px-3 py-1 text-xs font-mono font-bold text-[#1E293B] focus:outline-none focus:border-[#7B2CBF] focus:ring-1 focus:ring-[#7B2CBF] cursor-pointer transition-colors"
+              className="bg-white border border-[#C2BCB0] hover:border-[#8F897D] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#182026] focus:outline-none focus:border-[#1C6E68] cursor-pointer transition-colors"
             >
-              <option value="TODAS" className="bg-[#F7F5F0] text-[#182026]">
-                Todos os Status ({statusCounts.todas})
+              <option value="TODAS" className="bg-white text-[#182026]">
+                Todos os status ({statusCounts.todas})
               </option>
-              <option value="PRODUZINDO" className="bg-[#F7F5F0] text-emerald-400">
-                Produzindo ({statusCounts.produzindo})
+              <option value="PRODUZINDO" className="bg-white text-[#166534]">
+                Em produção ({statusCounts.produzindo})
               </option>
-              <option value="PAUSADAS" className="bg-[#F7F5F0] text-amber-400">
+              <option value="PAUSADAS" className="bg-white text-[#92400E]">
                 Pausadas ({statusCounts.pausadas})
               </option>
-              <option value="MANUTENCAO" className="bg-[#F7F5F0] text-rose-400">
+              <option value="MANUTENCAO" className="bg-white text-[#9F1239]">
                 Manutenção ({statusCounts.manutencao})
               </option>
-              <option value="OCIOSAS" className="bg-[#F7F5F0] text-[#64748B]">
+              <option value="OCIOSAS" className="bg-white text-[#475569]">
                 Ociosas ({statusCounts.ociosas})
               </option>
             </select>
@@ -119,26 +119,11 @@ export function MonitorProcessTable({
         </div>
       </div>
 
-      {/* PLANILHA EXCEL EM CASCATA COM TODAS AS COLUNAS */}
-      <div className="w-full bg-[#F7F5F0] border border-[#D6D1C6] rounded-xl overflow-hidden shadow-sm flex flex-col">
+      {/* PLANILHA RESPONSIVA EM CASCATA (SEM table-fixed, ZERO SOBREPOSIÇÃO) */}
+      <div className="w-full bg-[#F7F5F0] border border-[#B7B0A2] rounded-2xl overflow-hidden shadow-sm flex flex-col">
         <div className="w-full overflow-x-auto max-h-[660px] overflow-y-auto relative">
-          <table className="w-full table-fixed border-collapse font-sans text-xs">
-            <colgroup>
-              <col style={{ width: '21%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '10%' }} />
-              <col style={{ width: '9%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '6%' }} />
-              <col style={{ width: '4.5%' }} />
-              <col style={{ width: '5%' }} />
-              <col style={{ width: '5%' }} />
-              <col style={{ width: '6.5%' }} />
-              <col style={{ width: '4.5%' }} />
-              <col style={{ width: '4.5%' }} />
-              <col style={{ width: '4%' }} />
-            </colgroup>
-            <thead className="sticky top-0 z-20 bg-[#F7F5F0] border-b-2 border-purple-900/50 text-[#64748B] select-none shadow-md">
+          <table className="w-full min-w-[1180px] border-collapse font-sans text-xs">
+            <thead className="sticky top-0 z-20 bg-[#E2DED4] border-b-2 border-[#B7B0A2] text-[#182026] select-none">
               <tr>
                 <SortableTh
                   field="processo"
@@ -299,26 +284,26 @@ export function MonitorProcessTable({
                   const catName = anonymizeCategoryName(catInfo.categoria_nome || 'Sistemas Acessórios');
                   const catBadgeClass = getMonitorCategoryBadgeStyle(catName);
 
-                  let statusBadgeClass = 'bg-[#F7F5F0] text-[#64748B] border-[#D6D1C6]';
-                  let statusDotClass = 'bg-zinc-500';
-                  let statusText = isPast ? 'ENCERRADO' : 'DESLIGADO';
+                  let statusBadgeClass = 'bg-[#475569] text-white border-transparent';
+                  let statusDotClass = 'bg-slate-200';
+                  let statusText = isPast ? 'Encerrado' : 'Desligado';
 
                   if (card.statusCategory === 'nao_finalizada') {
-                    statusBadgeClass = 'bg-amber-950/60 text-amber-300 border-amber-500/40';
-                    statusDotClass = 'bg-amber-400';
-                    statusText = 'NÃO FINALIZADA';
+                    statusBadgeClass = 'bg-[#B4690E] text-white border-transparent';
+                    statusDotClass = 'bg-amber-200';
+                    statusText = 'Não finalizada';
                   } else if (card.statusCategory === 'produzindo') {
-                    statusBadgeClass = 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40';
-                    statusDotClass = 'bg-emerald-400 animate-pulse';
-                    statusText = 'PRODUZINDO';
+                    statusBadgeClass = 'bg-[#1F7A5A] text-white border-transparent';
+                    statusDotClass = 'bg-emerald-200 animate-pulse';
+                    statusText = 'Produzindo';
                   } else if (card.statusCategory === 'pausada') {
-                    statusBadgeClass = 'bg-amber-950/60 text-amber-300 border-amber-500/40';
-                    statusDotClass = 'bg-amber-400';
-                    statusText = 'PAUSADO';
+                    statusBadgeClass = 'bg-[#B4690E] text-white border-transparent';
+                    statusDotClass = 'bg-amber-200';
+                    statusText = 'Pausado';
                   } else if (card.statusCategory === 'manutencao') {
-                    statusBadgeClass = 'bg-rose-950/60 text-rose-300 border-rose-500/40';
-                    statusDotClass = 'bg-rose-400';
-                    statusText = 'MANUTENÇÃO';
+                    statusBadgeClass = 'bg-[#B42318] text-white border-transparent';
+                    statusDotClass = 'bg-rose-200';
+                    statusText = 'Manutenção';
                   }
 
                   const ops = Array.from(
@@ -351,57 +336,59 @@ export function MonitorProcessTable({
                         onClick={() => onToggleProcessCascade(procId)}
                         className={`group transition-colors duration-150 cursor-pointer ${
                           isProcExpanded
-                            ? 'bg-purple-950/35 hover:bg-purple-950/45'
+                            ? 'bg-[#E4ECEB] hover:bg-[#D9E5E3]'
                             : procIdx % 2 === 0
-                              ? 'bg-[#F7F5F0]'
-                              : 'bg-[#F7F5F0]'
-                        } hover:bg-[#E5E1D8] border-l-4 ${
-                          isProcExpanded ? 'border-l-[#9d4edd]' : 'border-l-transparent'
+                              ? 'bg-[#FCFBF8]'
+                              : 'bg-[#ECE8DE]'
+                        } hover:bg-[#E2DDD0] border-l-4 ${
+                          isProcExpanded ? 'border-l-[#1C6E68]' : 'border-l-transparent'
                         }`}
                       >
-                        <td className="px-2.5 py-2.5 border-r border-[#D6D1C6]">
-                          <div className="flex items-start gap-1.5 min-w-0">
+                        <td className="px-3.5 py-3 border-r border-[#D6D1C6] min-w-[210px]">
+                          <div className="flex items-start gap-2 min-w-0">
                             <span
                               className={`transition-transform duration-200 shrink-0 mt-0.5 ${
                                 isProcExpanded
-                                  ? 'rotate-90 text-purple-300'
-                                  : 'text-zinc-600 group-hover:text-purple-300'
+                                  ? 'rotate-90 text-[#1C6E68]'
+                                  : 'text-[#64748B] group-hover:text-[#1C6E68]'
                               }`}
                             >
                               <ChevronRight size={14} />
                             </span>
-                            <span
-                              className="font-bold text-[#182026] uppercase tracking-wider text-xs font-sans group-hover:text-purple-300 transition-colors whitespace-normal break-words leading-tight"
-                              title={card.processoAtual}
-                            >
-                              {card.processoAtual}
-                            </span>
-                            <span className="text-[10px] text-[#64748B] font-mono px-1.5 py-0.2 rounded bg-[#F7F5F0] border border-[#D6D1C6] shrink-0 whitespace-nowrap mt-0.5">
-                              {totalPostos} {totalPostos === 1 ? 'posto' : 'postos'}
-                            </span>
+                            <div className="flex flex-col min-w-0 gap-0.5">
+                              <span
+                                className="font-semibold text-[#182026] text-xs leading-snug group-hover:text-[#1C6E68] transition-colors"
+                                title={card.processoAtual}
+                              >
+                                {card.processoAtual}
+                              </span>
+                              <span className="text-[11px] text-[#475569] tabular-nums">
+                                {totalPostos} {totalPostos === 1 ? 'posto' : 'postos'}
+                              </span>
+                            </div>
                           </div>
                         </td>
 
-                        <td className="px-2 py-2.5 border-r border-[#D6D1C6] text-center">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-center whitespace-nowrap">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border block whitespace-normal break-words leading-tight ${catBadgeClass}`}
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border inline-block whitespace-nowrap ${catBadgeClass}`}
                             title={catName}
                           >
                             {catName}
                           </span>
                         </td>
 
-                        <td className="px-2 py-2.5 border-r border-[#D6D1C6]">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] min-w-[140px]">
                           {ops.length === 0 ? (
-                            <span className="text-zinc-600 italic text-[11px] font-mono">
-                              — Sem Operadora
+                            <span className="text-[#64748B] italic text-[11px]">
+                              — Sem operadora
                             </span>
                           ) : (
-                            <div className="flex flex-wrap gap-1 items-center">
+                            <div className="flex flex-col gap-0.5">
                               {ops.map((op) => (
                                 <span
                                   key={op}
-                                  className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-950/70 text-purple-200 border border-purple-800/50 whitespace-normal break-words leading-tight"
+                                  className="text-xs font-medium text-[#182026] whitespace-nowrap"
                                 >
                                   {op}
                                 </span>
@@ -410,36 +397,36 @@ export function MonitorProcessTable({
                           )}
                         </td>
 
-                        <td className="px-2 py-2.5 border-r border-[#D6D1C6]">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] whitespace-nowrap">
                           {maqs.length === 0 ? (
-                            <span className="text-zinc-600 italic text-[11px] font-mono">
+                            <span className="text-[#64748B] italic text-[11px]">
                               — Nenhuma
                             </span>
                           ) : (
-                            <div className="flex flex-wrap gap-1 items-center">
+                            <div className="flex flex-col gap-0.5">
                               {maqs.map((m, mI) => (
                                 <span
                                   key={mI}
-                                  className="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-[#F7F5F0] text-[#334155] border border-[#D6D1C6]"
+                                  className="text-xs font-semibold text-[#182026] whitespace-nowrap tabular-nums"
                                 >
-                                  {m.num} <span className="text-[#64748B] text-[9px]">({m.tipo})</span>
+                                  {m.num} <span className="text-[#475569] font-normal text-[11px]">({m.tipo})</span>
                                 </span>
                               ))}
                             </div>
                           )}
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-center whitespace-nowrap">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-center whitespace-nowrap">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border inline-flex items-center gap-1.5 ${statusBadgeClass}`}
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border inline-flex items-center gap-1.5 whitespace-nowrap ${statusBadgeClass}`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} />
                             {statusText}
                           </span>
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-right whitespace-nowrap">
-                          <span className="font-bold text-emerald-400 text-xs font-mono">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-right whitespace-nowrap tabular-nums">
+                          <span className="font-semibold text-[#166534] text-xs font-mono">
                             {(
                               card.conforme ||
                               Math.max(
@@ -453,26 +440,26 @@ export function MonitorProcessTable({
                           </span>
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs">
-                          <span className="text-rose-400 font-bold">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs tabular-nums">
+                          <span className="text-[#9F1239] font-semibold">
                             {card.totalRefugo || card.refugo || 0}
                           </span>
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs">
-                          <span className="text-amber-400 font-bold">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs tabular-nums">
+                          <span className="text-[#92400E] font-semibold">
                             {card.totalRetraProprio || 0}
                           </span>
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs">
-                          <span className="text-sky-400 font-bold">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-right whitespace-nowrap font-mono text-xs tabular-nums">
+                          <span className="text-[#155E75] font-semibold">
                             {card.totalRetraTerceiro || 0}
                           </span>
                         </td>
 
-                        <td className="px-1.5 py-2.5 border-r border-[#D6D1C6] text-right whitespace-nowrap">
-                          <span className="font-black text-[#182026] text-xs font-mono">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-right whitespace-nowrap tabular-nums">
+                          <span className="font-bold text-[#182026] text-xs font-mono">
                             {(card.totalPecasContadas || card.totalPecas || 0).toLocaleString(
                               'pt-BR'
                             )}{' '}
@@ -480,19 +467,17 @@ export function MonitorProcessTable({
                           </span>
                         </td>
 
-                        <td className="px-1 py-2.5 border-r border-[#D6D1C6] text-center whitespace-nowrap">
-                          <span className="text-purple-300 font-bold text-xs font-mono">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-center whitespace-nowrap tabular-nums">
+                          <span className="text-[#1C6E68] font-semibold text-xs font-mono">
                             {card.ritmo || card.currentPPH || 0} PPH
                           </span>
                         </td>
 
-                        <td className="px-1 py-2.5 border-r border-[#D6D1C6] text-center font-mono text-xs text-[#334155]">
-                          <span className="whitespace-normal break-words block">
-                            {card.tempoAtivoCorrenteStr || '00h 00m'}
-                          </span>
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-center font-mono text-xs text-[#334155] whitespace-nowrap tabular-nums">
+                          {card.tempoAtivoCorrenteStr || '00h 00m'}
                         </td>
 
-                        <td className="px-1 py-2.5 border-r border-[#D6D1C6] text-center whitespace-nowrap font-mono text-xs text-[#64748B]">
+                        <td className="px-3 py-3 border-r border-[#D6D1C6] text-center whitespace-nowrap font-mono text-xs text-[#475569] tabular-nums">
                           {card.horarioInicioProcesso || '07:00'}
                         </td>
                       </tr>
